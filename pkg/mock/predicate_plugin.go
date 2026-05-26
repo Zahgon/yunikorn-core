@@ -19,11 +19,6 @@
 package mock
 
 import (
-	"fmt"
-
-	"go.uber.org/zap"
-
-	"github.com/apache/yunikorn-core/pkg/log"
 	"github.com/apache/yunikorn-scheduler-interface/lib/go/si"
 )
 
@@ -34,26 +29,7 @@ type PredicatePlugin struct {
 }
 
 func (f *PredicatePlugin) Predicates(args *si.PredicatesArgs) error {
-	if f.mustFail {
-		log.Log(log.Test).Info("fake predicate plugin fail: must fail set")
-		return fmt.Errorf("fake predicate plugin failed")
-	}
-	if fail, ok := f.nodes[args.NodeID]; ok {
-		if args.Allocate && fail >= 0 {
-			log.Log(log.Test).Info("fake predicate plugin node allocate fail",
-				zap.String("node", args.NodeID),
-				zap.Int("fail mode", fail))
-			return fmt.Errorf("fake predicate plugin failed")
-		}
-		if !args.Allocate && fail <= 0 {
-			log.Log(log.Test).Info("fake predicate plugin node reserve fail",
-				zap.String("node", args.NodeID),
-				zap.Int("fail mode", fail))
-			return fmt.Errorf("fake predicate plugin failed")
-		}
-	}
-	log.Log(log.Test).Info("fake predicate plugin pass",
-		zap.String("node", args.NodeID))
+	_ = "STUB: not implemented"
 	return nil
 }
 
@@ -62,8 +38,6 @@ func (f *PredicatePlugin) Predicates(args *si.PredicatesArgs) error {
 // nodes allows specifying which node to fail for which check using the nodeID:
 // possible values: -1 fail reserve, 0 fail always, 1 fail alloc (defaults to always)
 func NewPredicatePlugin(mustFail bool, nodes map[string]int) *PredicatePlugin {
-	return &PredicatePlugin{
-		mustFail: mustFail,
-		nodes:    nodes,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }

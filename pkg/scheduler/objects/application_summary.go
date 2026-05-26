@@ -19,11 +19,9 @@
 package objects
 
 import (
-	"fmt"
 	"time"
 
 	"github.com/apache/yunikorn-core/pkg/common/resources"
-	"github.com/apache/yunikorn-core/pkg/log"
 )
 
 type ApplicationSummary struct {
@@ -40,22 +38,6 @@ type ApplicationSummary struct {
 	PlaceholderResource *resources.TrackedResource
 }
 
-func (as *ApplicationSummary) String() string {
-	return fmt.Sprintf("ApplicationID: %s, SubmissionTime: %d, StartTime: %d, FinishTime: %d, User: %s, "+
-		"Queue: %s, State: %s, RmID: %s, ResourceUsage: %s, PreemptedResource: %s, PlaceholderResource: %s",
-		as.ApplicationID,
-		as.SubmissionTime.UnixMilli(),
-		as.StartTime.UnixMilli(),
-		as.FinishTime.UnixMilli(),
-		as.User,
-		as.Queue,
-		as.State,
-		as.RmID,
-		as.ResourceUsage,
-		as.PreemptedResource,
-		as.PlaceholderResource)
-}
+func (as *ApplicationSummary) String() string { _ = "STUB: not implemented"; return "" }
 
-func (as *ApplicationSummary) DoLogging() {
-	log.Log(log.SchedAppUsage).Info(fmt.Sprintf("YK_APP_SUMMARY: {%s}", as))
-}
+func (as *ApplicationSummary) DoLogging() { _ = "STUB: not implemented"; return }

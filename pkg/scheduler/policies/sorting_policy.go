@@ -18,12 +18,6 @@
 
 package policies
 
-import (
-	"fmt"
-
-	"github.com/apache/yunikorn-core/pkg/log"
-)
-
 // Sort type for queues & apps.
 type SortPolicy int
 
@@ -34,21 +28,11 @@ const (
 	Undefined                                    // not initialised or parsing failed
 )
 
-func (s SortPolicy) String() string {
-	return [...]string{"fifo", "fair", "stateaware", "undefined"}[s]
-}
+func (s SortPolicy) String() string { _ = "STUB: not implemented"; return "" }
 
 func SortPolicyFromString(str string) (SortPolicy, error) {
-	switch str {
+	_ = "STUB: not implemented"
+
 	// fifo is the default policy when not set
-	case FifoSortPolicy.String(), "":
-		return FifoSortPolicy, nil
-	case FairSortPolicy.String():
-		return FairSortPolicy, nil
-	case deprecatedStateAwarePolicy.String():
-		log.Log(log.Deprecation).Warn("Sort policy 'stateaware' is deprecated; using 'fifo' instead")
-		return FifoSortPolicy, nil
-	default:
-		return Undefined, fmt.Errorf("undefined policy: %s", str)
-	}
+	return *new(SortPolicy), nil
 }

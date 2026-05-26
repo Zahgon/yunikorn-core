@@ -19,16 +19,10 @@
 package locking
 
 import (
-	"fmt"
-	"os"
-	"strconv"
 	"sync"
 	"sync/atomic"
-	"time"
 
 	godeadlock "github.com/sasha-s/go-deadlock"
-
-	"github.com/apache/yunikorn-core/pkg/log"
 )
 
 const (
@@ -53,93 +47,28 @@ type errorBuf struct {
 	sync.Mutex
 }
 
-func (b *errorBuf) Write(p []byte) (n int, err error) {
-	if b == nil {
-		return len(p), nil
-	}
-	b.Lock()
-	defer b.Unlock()
-	b.data += string(p)
-	return len(p), nil
-}
+func (b *errorBuf) Write(p []byte) (n int, err error) { _ = "STUB: not implemented"; return 0, nil }
 
 func init() {
 	once.Do(reInit)
 }
 
-func reInit() {
-	enabled, err := strconv.ParseBool(os.Getenv(EnvDeadlockDetectionEnabled))
-	if err != nil {
-		enabled = false
-	}
-	trackingEnabled.Store(enabled)
+func reInit() { _ = "STUB: not implemented"; return }
 
-	var timeoutSec int64
-	timeoutSec, err = strconv.ParseInt(os.Getenv(EnvDeadlockTimeoutSeconds), 10, 32)
-	if err != nil {
-		timeoutSec = 60
-	}
-	timeoutSeconds.Store(int32(timeoutSec))
+// set deadlock detection options
 
-	var disableOrder bool
-	disableOrder, err = strconv.ParseBool(os.Getenv(EnvDisableLockOrder))
-	if err != nil {
-		disableOrder = false
-	}
-	disableOrderDetect.Store(disableOrder)
+// We want to ensure that we write this before any other subsystem is initialized, including logging which may also use locks.
+// no way to handle errors just ignore
 
-	var exitOnDetect bool
-	exitOnDetect, err = strconv.ParseBool(os.Getenv(EnvExitOnDeadlock))
-	if err != nil {
-		exitOnDetect = false
-	}
-	exitOnDeadlock.Store(exitOnDetect)
+func onPotentialDeadlock() { _ = "STUB: not implemented"; return }
 
-	// set deadlock detection options
-	godeadlock.Opts.Disable = !enabled
-	godeadlock.Opts.DeadlockTimeout = time.Duration(timeoutSec) * time.Second
-	godeadlock.Opts.LogBuf = &errorBuf{}
-	godeadlock.Opts.OnPotentialDeadlock = onPotentialDeadlock
-	godeadlock.Opts.DisableLockOrderDetection = disableOrder
+func printBufContents() { _ = "STUB: not implemented"; return }
 
-	if enabled {
-		// We want to ensure that we write this before any other subsystem is initialized, including logging which may also use locks.
-		// no way to handle errors just ignore
-		_, _ = fmt.Fprintf(os.Stderr, "=== Deadlock detection enabled (timeout: %d seconds, exit on deadlock: %t, locking order disabled: %t) ===\n", timeoutSec, exitOnDetect, disableOrder)
-	}
-}
+func IsTrackingEnabled() bool { _ = "STUB: not implemented"; return false }
 
-func onPotentialDeadlock() {
-	deadlockDetected.Store(true)
-	printBufContents()
-	if exitOnDeadlock.Load() && !testingMode.Load() {
-		os.Exit(1)
-	}
-}
+func GetDeadlockTimeoutSeconds() int { _ = "STUB: not implemented"; return 0 }
 
-func printBufContents() {
-	buf, ok := godeadlock.Opts.LogBuf.(*errorBuf)
-	buf.Lock()
-	defer buf.Unlock()
-	if !ok {
-		log.Log(log.Diagnostics).Error("POTENTIAL DEADLOCK: No details available")
-	} else {
-		log.Log(log.Diagnostics).Error(buf.data)
-	}
-	buf.data = ""
-}
-
-func IsTrackingEnabled() bool {
-	return trackingEnabled.Load()
-}
-
-func GetDeadlockTimeoutSeconds() int {
-	return int(timeoutSeconds.Load())
-}
-
-func IsDeadlockDetected() bool {
-	return deadlockDetected.Load()
-}
+func IsDeadlockDetected() bool { _ = "STUB: not implemented"; return false }
 
 type Mutex struct {
 	godeadlock.Mutex

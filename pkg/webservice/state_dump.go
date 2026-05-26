@@ -19,15 +19,11 @@
 package webservice
 
 import (
-	"encoding/json"
 	"io"
-	"log"
 	"net/http"
-	"time"
 
 	"github.com/apache/yunikorn-core/pkg/events"
 	"github.com/apache/yunikorn-core/pkg/locking"
-	yunikornLog "github.com/apache/yunikorn-core/pkg/log"
 	"github.com/apache/yunikorn-core/pkg/webservice/dao"
 )
 
@@ -53,48 +49,6 @@ type AggregatedStateInfo struct {
 	EventStreams     []events.EventStreamData         `json:"eventStreams,omitempty"`
 }
 
-func getFullStateDump(w http.ResponseWriter, r *http.Request) {
-	writeHeaders(w, r.Method)
-	if err := doStateDump(w); err != nil {
-		buildJSONErrorResponse(w, err.Error(), http.StatusInternalServerError)
-	}
-}
+func getFullStateDump(w http.ResponseWriter, r *http.Request) { _ = "STUB: not implemented"; return }
 
-func doStateDump(w io.Writer) error {
-	stateDump.Lock()
-	defer stateDump.Unlock()
-
-	partitionContext := schedulerContext.Load().GetPartitionMapClone()
-	records := imHistory.GetRecords()
-	zapConfig := yunikornLog.GetZapConfigs()
-
-	var aggregated = AggregatedStateInfo{
-		Timestamp:        time.Now().UnixNano(),
-		Partitions:       getPartitionInfoDAO(partitionContext),
-		Applications:     getApplicationsDAO(partitionContext),
-		AppHistory:       getAppHistoryDAO(records),
-		Nodes:            getPartitionNodesDAO(partitionContext),
-		ClusterInfo:      getClusterDAO(partitionContext),
-		ContainerHistory: getContainerHistoryDAO(records),
-		Queues:           getPartitionQueuesDAO(partitionContext),
-		RMDiagnostics:    getResourceManagerDiagnostics(),
-		LogLevel:         zapConfig.Level.Level().String(),
-		Config:           getClusterConfigDAO(),
-		PlacementRules:   getPlacementRulesDAO(partitionContext),
-		EventStreams:     events.GetEventSystem().GetEventStreams(),
-	}
-
-	var prettyJSON []byte
-	var err error
-	prettyJSON, err = json.MarshalIndent(aggregated, "", "  ")
-	if err != nil {
-		return err
-	}
-
-	stateLog := log.New(w, "", 0)
-	if err = stateLog.Output(stateLogCallDepth, string(prettyJSON)); err != nil {
-		return err
-	}
-
-	return nil
-}
+func doStateDump(w io.Writer) error { _ = "STUB: not implemented"; return nil }

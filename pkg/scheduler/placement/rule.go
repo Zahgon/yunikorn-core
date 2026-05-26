@@ -19,15 +19,8 @@
 package placement
 
 import (
-	"fmt"
-	"strings"
-
-	"go.uber.org/zap"
-
 	"github.com/apache/yunikorn-core/pkg/common/configs"
-	"github.com/apache/yunikorn-core/pkg/log"
 	"github.com/apache/yunikorn-core/pkg/scheduler/objects"
-	"github.com/apache/yunikorn-core/pkg/scheduler/placement/types"
 	"github.com/apache/yunikorn-core/pkg/webservice/dao"
 )
 
@@ -68,9 +61,7 @@ type basicRule struct {
 
 // getParent gets the parent rule used in testing only.
 // Should not be implemented in rules.
-func (r *basicRule) getParent() rule {
-	return r.parent
-}
+func (r *basicRule) getParent() rule { _ = "STUB: not implemented"; return *new(rule) }
 
 const unnamedRuleName = "unnamed rule"
 
@@ -78,69 +69,43 @@ const unnamedRuleName = "unnamed rule"
 // Marked as nolint as rules should override this.
 //
 //nolint:unused
-func (r *basicRule) getName() string {
-	return unnamedRuleName
-}
+func (r *basicRule) getName() string { _ = "STUB: not implemented"; return "" }
 
 // ruleDAO returns the RuleDAO object if not overwritten by the rule.
 // Marked as nolint as rules should override this.
 //
 //nolint:unused
-func (r *basicRule) ruleDAO() *dao.RuleDAO {
-	return &dao.RuleDAO{
-		Name: r.getName(),
-	}
-}
+func (r *basicRule) ruleDAO() *dao.RuleDAO { _ = "STUB: not implemented"; return nil }
 
 // newRule creates a new rule based on the getName of the rule requested. The rule is initialised with the configuration
 // and can be used directly.
 // Note that the recoveryRule should not be added to the list as it is an internal rule only that should not be part of
 // the configuration.
 func newRule(conf configs.PlacementRule) (rule, error) {
+	_ = "STUB: not implemented"
 	// create the rule from the config
-	var r rule
-	var err error
-	// create the new rule fail if the name is unknown
-	switch normalise(conf.Name) {
-	// rule that uses the user's name as the queue
-	case types.User:
-		r = &userRule{}
-	// rule that uses a fixed queue name
-	case types.Fixed:
-		r = &fixedRule{}
-	// rule that uses the queue provided on submit
-	case types.Provided:
-		r = &providedRule{}
-	// rule that uses a tag from the application (like namespace)
-	case types.Tag:
-		r = &tagRule{}
-	// recovery rule must not be specified in the config
-	case types.Recovery:
-		return nil, fmt.Errorf("recovery rule cannot be part of the config, failing placement rule config")
-	// test rule not to be used outside of testing code
-	case types.Test:
-		r = &testRule{}
-	default:
-		return nil, fmt.Errorf("unknown rule name specified %s, failing placement rule config", conf.Name)
-	}
-
-	// initialise the rule: do not expect the rule to log errors
-	err = r.initialise(conf)
-	if err != nil {
-		log.Log(log.Config).Error("Rule init failed", zap.Error(err))
-		return nil, err
-	}
-	log.Log(log.Config).Debug("New rule created", zap.Any("ruleConf", conf))
-	return r, nil
+	return *new(rule), nil
 }
+
+// create the new rule fail if the name is unknown
+
+// rule that uses the user's name as the queue
+
+// rule that uses a fixed queue name
+
+// rule that uses the queue provided on submit
+
+// rule that uses a tag from the application (like namespace)
+
+// recovery rule must not be specified in the config
+
+// test rule not to be used outside of testing code
+
+// initialise the rule: do not expect the rule to log errors
 
 // Normalise the rule name from the config.
 // We do not have to check all possible permutations for capitalisation, just a lower case match.
-func normalise(name string) string {
-	return strings.ToLower(name)
-}
+func normalise(name string) string { _ = "STUB: not implemented"; return "" }
 
 // Replace all dots in the generated queue name before making it a fully qualified name.
-func replaceDot(name string) string {
-	return strings.ReplaceAll(name, configs.DOT, configs.DotReplace)
-}
+func replaceDot(name string) string { _ = "STUB: not implemented"; return "" }

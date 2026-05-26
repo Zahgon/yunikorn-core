@@ -19,13 +19,8 @@
 package placement
 
 import (
-	"go.uber.org/zap"
-
-	"github.com/apache/yunikorn-core/pkg/common"
 	"github.com/apache/yunikorn-core/pkg/common/configs"
-	"github.com/apache/yunikorn-core/pkg/log"
 	"github.com/apache/yunikorn-core/pkg/scheduler/objects"
-	"github.com/apache/yunikorn-core/pkg/scheduler/placement/types"
 	"github.com/apache/yunikorn-core/pkg/webservice/dao"
 )
 
@@ -36,33 +31,18 @@ type recoveryRule struct {
 	basicRule
 }
 
-func (rr *recoveryRule) getName() string {
-	return types.Recovery
-}
+func (rr *recoveryRule) getName() string { _ = "STUB: not implemented"; return "" }
 
-func (rr *recoveryRule) ruleDAO() *dao.RuleDAO {
-	return &dao.RuleDAO{
-		Name: rr.getName(),
-		Parameters: map[string]string{
-			"queue": common.RecoveryQueueFull,
-		},
-	}
-}
+func (rr *recoveryRule) ruleDAO() *dao.RuleDAO { _ = "STUB: not implemented"; return nil }
 
 func (rr *recoveryRule) initialise(_ configs.PlacementRule) error {
+	_ = "STUB: not implemented"
 	// no configuration needed for the recovery rule
 	return nil
 }
 
 func (rr *recoveryRule) placeApplication(app *objects.Application, _ func(string) *objects.Queue) (string, error) {
+	_ = "STUB: not implemented"
 	// only forced applications should resolve to the recovery queue
-	if !app.IsCreateForced() {
-		return "", nil
-	}
-
-	queueName := common.RecoveryQueueFull
-	log.Log(log.SchedApplication).Info("Recovery rule application placed",
-		zap.String("application", app.ApplicationID),
-		zap.String("queue", queueName))
-	return queueName, nil
+	return "", nil
 }

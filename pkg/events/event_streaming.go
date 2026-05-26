@@ -21,10 +21,7 @@ package events
 import (
 	"time"
 
-	"go.uber.org/zap"
-
 	"github.com/apache/yunikorn-core/pkg/locking"
-	"github.com/apache/yunikorn-core/pkg/log"
 	"github.com/apache/yunikorn-scheduler-interface/lib/go/si"
 )
 
@@ -65,20 +62,7 @@ type EventStream struct {
 //
 // If "local" is full, it means that the consumer side has not processed the events at an appropriate pace.
 // Such a consumer is removed and the related channels are closed.
-func (e *EventStreaming) PublishEvent(event *si.EventRecord) {
-	e.Lock()
-	defer e.Unlock()
-
-	for consumer, details := range e.eventStreams {
-		if len(details.local) == defaultChannelBufSize {
-			log.Log(log.Events).Warn("Listener buffer full due to potentially slow consumer, removing it")
-			e.removeEventStream(consumer)
-			continue
-		}
-
-		details.local <- event
-	}
-}
+func (e *EventStreaming) PublishEvent(event *si.EventRecord) { _ = "STUB: not implemented"; return }
 
 // CreateEventStream sets up event streaming for a consumer. The returned EventStream object
 // contains a channel that can be used for reading.
@@ -88,112 +72,53 @@ func (e *EventStreaming) PublishEvent(event *si.EventRecord) {
 // Consumers have an arbitrary name for logging purposes. The "count" parameter defines the number
 // of maximum historical events from the ring buffer. "0" is a valid value and means no past events.
 func (e *EventStreaming) CreateEventStream(name string, count uint64) *EventStream {
-	consumer := make(chan *si.EventRecord, defaultChannelBufSize)
-	stream := &EventStream{
-		Events: consumer,
-	}
-	local := make(chan *si.EventRecord, defaultChannelBufSize)
-	stop := make(chan struct{})
-	e.createEventStreamInternal(stream, local, consumer, stop, name)
-	history := e.buffer.GetRecentEvents(count)
-
-	go func(consumer chan<- *si.EventRecord, local <-chan *si.EventRecord, stop <-chan struct{}) {
-		// Store the refs of historical events; it's possible that some events are added to the
-		// ring buffer and also to "local" channel.
-		// It is because we use two separate locks, so event updates are not atomic.
-		// Example: an event has been just added to the ring buffer (before createEventStreamInternal()),
-		// and execution is about to enter PublishEvent(); at this point we have an updated "eventStreams"
-		// map, so "local" will also contain the new event.
-		seen := make(map[*si.EventRecord]bool)
-		for _, event := range history {
-			consumer <- event
-			seen[event] = true
-		}
-		for {
-			select {
-			case <-e.stopCh:
-				close(consumer)
-				return
-			case <-stop:
-				close(consumer)
-				return
-			case event := <-local:
-				if seen[event] {
-					continue
-				}
-				// since events are processed in a single goroutine, doubling is no longer
-				// possible at this point
-				seen = make(map[*si.EventRecord]bool)
-				consumer <- event
-			}
-		}
-	}(consumer, local, stop)
-
-	log.Log(log.Events).Info("Created event stream", zap.String("consumer name", name))
-	return stream
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// Store the refs of historical events; it's possible that some events are added to the
+// ring buffer and also to "local" channel.
+// It is because we use two separate locks, so event updates are not atomic.
+// Example: an event has been just added to the ring buffer (before createEventStreamInternal()),
+// and execution is about to enter PublishEvent(); at this point we have an updated "eventStreams"
+// map, so "local" will also contain the new event.
+
+// since events are processed in a single goroutine, doubling is no longer
+// possible at this point
 
 func (e *EventStreaming) createEventStreamInternal(stream *EventStream,
 	local chan *si.EventRecord,
 	consumer chan *si.EventRecord,
 	stop chan struct{},
 	name string) {
+	_ = "STUB: not implemented"
 	// stuff that needs locking
-	e.Lock()
-	defer e.Unlock()
-
-	e.eventStreams[stream] = eventConsumerDetails{
-		local:     local,
-		consumer:  consumer,
-		stopCh:    stop,
-		name:      name,
-		createdAt: time.Now(),
-	}
+	return
 }
 
 // RemoveEventStream stops the streaming for a given consumer. Must be called to avoid resource leaks.
 func (e *EventStreaming) RemoveEventStream(consumer *EventStream) {
-	e.Lock()
-	defer e.Unlock()
-
-	e.removeEventStream(consumer)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (e *EventStreaming) removeEventStream(consumer *EventStream) {
-	if details, ok := e.eventStreams[consumer]; ok {
-		log.Log(log.Events).Info("Removing event stream consumer", zap.String("name", details.name),
-			zap.Time("creation time", details.createdAt))
-		close(details.stopCh)
-		close(details.local)
-		delete(e.eventStreams, consumer)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // Close stops event streaming completely.
 func (e *EventStreaming) Close() {
-	close(e.stopCh)
+	_ = "STUB: not implemented"
+
+	// GetEventStreams returns the current active event streams.
+	return
 }
 
-// GetEventStreams returns the current active event streams.
-func (e *EventStreaming) GetEventStreams() []EventStreamData {
-	e.RLock()
-	defer e.RUnlock()
-	var streams []EventStreamData
-	for _, s := range e.eventStreams {
-		streams = append(streams, EventStreamData{
-			Name:      s.name,
-			CreatedAt: s.createdAt,
-		})
-	}
-
-	return streams
-}
+func (e *EventStreaming) GetEventStreams() []EventStreamData { _ = "STUB: not implemented"; return nil }
 
 // NewEventStreaming creates a new event streaming infrastructure.
 func NewEventStreaming(eventBuffer *eventRingBuffer) *EventStreaming {
-	return &EventStreaming{
-		buffer:       eventBuffer,
-		stopCh:       make(chan struct{}),
-		eventStreams: make(map[*EventStream]eventConsumerDetails),
-	}
+	_ = "STUB: not implemented"
+	return nil
 }

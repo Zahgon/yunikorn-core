@@ -35,23 +35,9 @@ type treeIterator struct {
 
 // ForEachNode Calls the provided "f" function on the sorted Node object until it returns false.
 // The accept() function checks if the node should be a candidate or not.
-func (ti *treeIterator) ForEachNode(f func(*Node) bool) {
-	ti.getTree().Ascend(func(item btree.Item) bool {
-		if ref, ok := item.(nodeRef); ok {
-			node := ref.node
-			if ti.accept(node) {
-				return f(node)
-			}
-		}
-
-		return true
-	})
-}
+func (ti *treeIterator) ForEachNode(f func(*Node) bool) { _ = "STUB: not implemented"; return }
 
 func NewTreeIterator(accept func(*Node) bool, getTree func() *btree.BTree) *treeIterator {
-	ti := &treeIterator{
-		getTree: getTree,
-		accept:  accept,
-	}
-	return ti
+	_ = "STUB: not implemented"
+	return nil
 }

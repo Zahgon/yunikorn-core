@@ -19,16 +19,8 @@
 package placement
 
 import (
-	"fmt"
-	"strconv"
-	"strings"
-
-	"go.uber.org/zap"
-
 	"github.com/apache/yunikorn-core/pkg/common/configs"
-	"github.com/apache/yunikorn-core/pkg/log"
 	"github.com/apache/yunikorn-core/pkg/scheduler/objects"
-	"github.com/apache/yunikorn-core/pkg/scheduler/placement/types"
 	"github.com/apache/yunikorn-core/pkg/webservice/dao"
 )
 
@@ -40,106 +32,43 @@ type providedRule struct {
 	basicRule
 }
 
-func (pr *providedRule) getName() string {
-	return types.Provided
-}
+func (pr *providedRule) getName() string { _ = "STUB: not implemented"; return "" }
 
-func (pr *providedRule) ruleDAO() *dao.RuleDAO {
-	var pDAO *dao.RuleDAO
-	if pr.parent != nil {
-		pDAO = pr.parent.ruleDAO()
-	}
-	return &dao.RuleDAO{
-		Name: pr.getName(),
-		Parameters: map[string]string{
-			"create": strconv.FormatBool(pr.create),
-		},
-		ParentRule: pDAO,
-		Filter:     pr.filter.filterDAO(),
-	}
-}
+func (pr *providedRule) ruleDAO() *dao.RuleDAO { _ = "STUB: not implemented"; return nil }
 
 func (pr *providedRule) initialise(conf configs.PlacementRule) error {
-	pr.create = conf.Create
-	pr.filter = newFilter(conf.Filter)
-	var err = error(nil)
-	if conf.Parent != nil {
-		pr.parent, err = newRule(*conf.Parent)
-	}
-	return err
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (pr *providedRule) placeApplication(app *objects.Application, queueFn func(string) *objects.Queue) (string, error) {
+	_ = "STUB: not implemented"
 	// since this is the provided rule we must have a queue in the info already
-	queueName := app.GetQueuePath()
-	if queueName == "" {
-		return "", nil
-	}
-
-	// before anything run the filter
-	if !pr.filter.allowUser(app.GetUser()) {
-		log.Log(log.SchedApplication).Debug("Provided rule filtered",
-			zap.String("application", app.ApplicationID),
-			zap.Any("user", app.GetUser()))
-		return "", nil
-	}
-	var parentName string
-	var err error
-
-	// fully qualified queue, do not run the parent rule
-	if strings.HasPrefix(queueName, configs.RootQueue+configs.DOT) {
-		parts := strings.Split(queueName, configs.DOT)
-		for _, part := range parts {
-			if err = configs.IsQueueNameValid(part); err != nil {
-				return "", err
-			}
-		}
-	} else {
-		// not fully qualified queue
-		childQueueName := replaceDot(queueName)
-		if err = configs.IsQueueNameValid(childQueueName); err != nil {
-			return "", err
-		}
-		// run the parent rule if set
-		if pr.parent != nil {
-			parentName, err = pr.parent.placeApplication(app, queueFn)
-			// failed parent rule, fail this rule
-			if err != nil {
-				return "", err
-			}
-			// rule did not return a parent: this could be filter or create flag related
-			if parentName == "" {
-				return "", nil
-			}
-			// check if this is a parent queue and qualify it
-			if !strings.HasPrefix(parentName, configs.RootQueue+configs.DOT) {
-				parentName = configs.RootQueue + configs.DOT + parentName
-			}
-			// if the parent queue exists it cannot be a leaf
-			parentQueue := queueFn(parentName)
-			if parentQueue != nil && parentQueue.IsLeafQueue() {
-				return "", fmt.Errorf("parent rule returned a leaf queue: %s", parentName)
-			}
-		}
-		// the parent is set from the rule otherwise set it to the root
-		if parentName == "" {
-			parentName = configs.RootQueue
-		}
-		// Make it a fully qualified queue
-		queueName = parentName + configs.DOT + childQueueName
-	}
-	// Log the result before we check the create flag
-	log.Log(log.SchedApplication).Debug("Provided rule intermediate result",
-		zap.String("application", app.ApplicationID),
-		zap.String("queue", queueName))
-	// get the queue object
-	queue := queueFn(queueName)
-	// if we cannot create the queue must exist
-	if !pr.create && queue == nil {
-		return "", nil
-	}
-	log.Log(log.SchedApplication).Info("Provided rule application placed",
-		zap.String("application", app.ApplicationID),
-		zap.String("queue", queueName))
-	return queueName, nil
+	return "", nil
 }
+
+// before anything run the filter
+
+// fully qualified queue, do not run the parent rule
+
+// not fully qualified queue
+
+// run the parent rule if set
+
+// failed parent rule, fail this rule
+
+// rule did not return a parent: this could be filter or create flag related
+
+// check if this is a parent queue and qualify it
+
+// if the parent queue exists it cannot be a leaf
+
+// the parent is set from the rule otherwise set it to the root
+
+// Make it a fully qualified queue
+
+// Log the result before we check the create flag
+
+// get the queue object
+
+// if we cannot create the queue must exist

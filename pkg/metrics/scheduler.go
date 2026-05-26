@@ -19,15 +19,11 @@
 package metrics
 
 import (
-	"fmt"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
-	dto "github.com/prometheus/client_model/go"
-	"go.uber.org/zap"
 
 	"github.com/apache/yunikorn-core/pkg/locking"
-	"github.com/apache/yunikorn-core/pkg/log"
 )
 
 const (
@@ -71,380 +67,158 @@ type SchedulerMetrics struct {
 }
 
 // InitSchedulerMetrics to initialize scheduler metrics
-func InitSchedulerMetrics() *SchedulerMetrics {
-	s := &SchedulerMetrics{
-		lock: locking.RWMutex{},
-	}
+func InitSchedulerMetrics() *SchedulerMetrics { _ = "STUB: not implemented"; return nil }
 
-	s.nodeResourceUsage = make(map[string]*prometheus.GaugeVec) // Note: This map might be updated at runtime
+// Note: This map might be updated at runtime
 
-	s.containerAllocation = prometheus.NewCounterVec(
-		prometheus.CounterOpts{
-			Namespace: Namespace,
-			Subsystem: SchedulerSubsystem,
-			Name:      "container_allocation_attempt_total",
-			Help:      "Total number of attempts to allocate containers. State of the attempt includes `allocated`, `rejected`, `error`, `released`",
-		}, []string{"state"})
+// start from 0.1ms
 
-	s.applicationSubmission = prometheus.NewCounterVec(
-		prometheus.CounterOpts{
-			Namespace: Namespace,
-			Subsystem: SchedulerSubsystem,
-			Name:      "application_submission_total",
-			Help:      "Total number of application submissions. State of the attempt includes `new`, `accepted` and `rejected`.",
-		}, []string{"result"})
+// start from 0.1ms
 
-	s.application = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Namespace: Namespace,
-			Subsystem: SchedulerSubsystem,
-			Name:      "application_total",
-			Help:      "Total number of applications. State of the application includes `running`, `resuming`, `failing`, `completing`, `completed` and `failed`.",
-		}, []string{"state"})
-
-	s.node = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Namespace: Namespace,
-			Subsystem: SchedulerSubsystem,
-			Name:      "node",
-			Help:      "Total number of nodes. State of the node includes `active` and `failed`.",
-		}, []string{"state"})
-
-	s.schedulingLatency = prometheus.NewHistogram(
-		prometheus.HistogramOpts{
-			Namespace: Namespace,
-			Subsystem: SchedulerSubsystem,
-			Name:      "scheduling_latency_milliseconds",
-			Help:      "Latency of the main scheduling routine, in seconds.",
-			Buckets:   prometheus.ExponentialBuckets(0.0001, 10, 8), // start from 0.1ms
-		},
-	)
-
-	s.schedulingCycle = prometheus.NewHistogram(
-		prometheus.HistogramOpts{
-			Namespace: Namespace,
-			Subsystem: SchedulerSubsystem,
-			Name:      "scheduling_cycle_milliseconds",
-			Help:      "Time taken for a scheduling cycle, in seconds.",
-			Buckets:   prometheus.ExponentialBuckets(0.0001, 10, 8),
-		},
-	)
-
-	s.sortingLatency = prometheus.NewHistogramVec(
-		prometheus.HistogramOpts{
-			Namespace: Namespace,
-			Subsystem: SchedulerSubsystem,
-			Name:      "node_sorting_latency_milliseconds",
-			Help:      "Latency of all nodes sorting, in seconds.",
-			Buckets:   prometheus.ExponentialBuckets(0.0001, 10, 8), // start from 0.1ms
-		}, []string{"level"})
-
-	s.tryNodeLatency = prometheus.NewHistogram(
-		prometheus.HistogramOpts{
-			Namespace: Namespace,
-			Subsystem: SchedulerSubsystem,
-			Name:      "trynode_latency_milliseconds",
-			Help:      "Latency of node condition checks for container allocations, such as placement constraints, in seconds.",
-			Buckets:   prometheus.ExponentialBuckets(0.0001, 10, 8),
-		},
-	)
-
-	s.tryNodeEvaluation = prometheus.NewHistogram(
-		prometheus.HistogramOpts{
-			Namespace: Namespace,
-			Subsystem: SchedulerSubsystem,
-			Name:      "trynode_evaluation_milliseconds",
-			Help:      "Time taken to evaluate nodes for a pod, in seconds.",
-			Buckets:   prometheus.ExponentialBuckets(0.0001, 10, 8),
-		},
-	)
-
-	s.tryPreemptionLatency = prometheus.NewHistogram(
-		prometheus.HistogramOpts{
-			Namespace: Namespace,
-			Subsystem: SchedulerSubsystem,
-			Name:      "trypreemption_latency_milliseconds",
-			Help:      "Latency of preemption condition checks for container allocations, in seconds.",
-			Buckets:   prometheus.ExponentialBuckets(0.0001, 10, 8),
-		},
-	)
-
-	// Register the metrics
-	var metricsList = []prometheus.Collector{
-		s.containerAllocation,
-		s.applicationSubmission,
-		s.application,
-		s.node,
-		s.schedulingLatency,
-		s.sortingLatency,
-		s.tryNodeLatency,
-		s.schedulingCycle,
-		s.tryNodeEvaluation,
-		s.tryPreemptionLatency,
-	}
-	for _, metric := range metricsList {
-		if err := prometheus.Register(metric); err != nil {
-			log.Log(log.Metrics).Warn("failed to register metrics collector", zap.Error(err))
-		}
-	}
-	return s
-}
+// Register the metrics
 
 // Reset all metrics that implement the Reset functionality.
 // should only be used in tests
-func (m *SchedulerMetrics) Reset() {
-	m.node.Reset()
-	m.application.Reset()
-	m.applicationSubmission.Reset()
-	m.containerAllocation.Reset()
-}
+func (m *SchedulerMetrics) Reset() { _ = "STUB: not implemented"; return }
 
-func SinceInSeconds(start time.Time) float64 {
-	return time.Since(start).Seconds()
-}
+func SinceInSeconds(start time.Time) float64 { _ = "STUB: not implemented"; return 0 }
 
 func (m *SchedulerMetrics) ObserveSchedulingLatency(start time.Time) {
-	m.schedulingLatency.Observe(SinceInSeconds(start))
+	_ = "STUB: not implemented"
+	return
 }
 
 func (m *SchedulerMetrics) ObserveSchedulingCycle(start time.Time) {
-	m.schedulingCycle.Observe(SinceInSeconds(start))
+	_ = "STUB: not implemented"
+	return
 }
 
 func (m *SchedulerMetrics) ObserveAppSortingLatency(start time.Time) {
-	m.sortingLatency.WithLabelValues(SortingApp).Observe(SinceInSeconds(start))
+	_ = "STUB: not implemented"
+	return
 }
 
 func (m *SchedulerMetrics) ObserveQueueSortingLatency(start time.Time) {
-	m.sortingLatency.WithLabelValues(SortingQueue).Observe(SinceInSeconds(start))
+	_ = "STUB: not implemented"
+	return
 }
 
 func (m *SchedulerMetrics) ObserveTryNodeLatency(start time.Time) {
-	m.tryNodeLatency.Observe(SinceInSeconds(start))
+	_ = "STUB: not implemented"
+	return
 }
 
 func (m *SchedulerMetrics) ObserveTryNodeEvaluation(start time.Time) {
-	m.tryNodeEvaluation.Observe(SinceInSeconds(start))
+	_ = "STUB: not implemented"
+	return
 }
 
 func (m *SchedulerMetrics) ObserveTryPreemptionLatency(start time.Time) {
-	m.tryPreemptionLatency.Observe(SinceInSeconds(start))
+	_ = "STUB: not implemented"
+	return
 }
 
-func (m *SchedulerMetrics) AddAllocatedContainers(value int) {
-	m.containerAllocation.WithLabelValues(ContainerAllocated).Add(float64(value))
-}
+func (m *SchedulerMetrics) AddAllocatedContainers(value int) { _ = "STUB: not implemented"; return }
 
 func (m *SchedulerMetrics) getAllocatedContainers() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.containerAllocation.WithLabelValues(ContainerAllocated).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Counter.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *SchedulerMetrics) AddReleasedContainers(value int) {
-	m.containerAllocation.WithLabelValues(ContainerReleased).Add(float64(value))
-}
+func (m *SchedulerMetrics) AddReleasedContainers(value int) { _ = "STUB: not implemented"; return }
 
 func (m *SchedulerMetrics) getReleasedContainers() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.containerAllocation.WithLabelValues(ContainerReleased).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Counter.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *SchedulerMetrics) AddRejectedContainers(value int) {
-	m.containerAllocation.WithLabelValues(ContainerRejected).Add(float64(value))
-}
+func (m *SchedulerMetrics) AddRejectedContainers(value int) { _ = "STUB: not implemented"; return }
 
-func (m *SchedulerMetrics) IncSchedulingError() {
-	m.containerAllocation.WithLabelValues(SchedulingError).Inc()
-}
+func (m *SchedulerMetrics) IncSchedulingError() { _ = "STUB: not implemented"; return }
 
 func (m *SchedulerMetrics) GetSchedulingErrors() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.containerAllocation.WithLabelValues(SchedulingError).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Counter.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *SchedulerMetrics) IncTotalApplicationsNew() {
-	m.applicationSubmission.WithLabelValues(AppNew).Inc()
-}
+func (m *SchedulerMetrics) IncTotalApplicationsNew() { _ = "STUB: not implemented"; return }
 
 func (m *SchedulerMetrics) GetTotalApplicationsNew() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.applicationSubmission.WithLabelValues(AppNew).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Counter.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *SchedulerMetrics) IncTotalApplicationsAccepted() {
-	m.applicationSubmission.WithLabelValues(AppAccepted).Inc()
-}
+func (m *SchedulerMetrics) IncTotalApplicationsAccepted() { _ = "STUB: not implemented"; return }
 
 func (m *SchedulerMetrics) GetTotalApplicationsAccepted() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.applicationSubmission.WithLabelValues(AppAccepted).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Counter.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *SchedulerMetrics) IncTotalApplicationsRejected() {
-	m.applicationSubmission.WithLabelValues(AppRejected).Inc()
-}
+func (m *SchedulerMetrics) IncTotalApplicationsRejected() { _ = "STUB: not implemented"; return }
 
 func (m *SchedulerMetrics) GetTotalApplicationsRejected() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.applicationSubmission.WithLabelValues(AppRejected).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Counter.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *SchedulerMetrics) IncTotalApplicationsRunning() {
-	m.application.WithLabelValues(AppRunning).Inc()
-}
+func (m *SchedulerMetrics) IncTotalApplicationsRunning() { _ = "STUB: not implemented"; return }
 
-func (m *SchedulerMetrics) DecTotalApplicationsRunning() {
-	m.application.WithLabelValues(AppRunning).Dec()
-}
+func (m *SchedulerMetrics) DecTotalApplicationsRunning() { _ = "STUB: not implemented"; return }
 
 func (m *SchedulerMetrics) GetTotalApplicationsRunning() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.application.WithLabelValues(AppRunning).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Gauge.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *SchedulerMetrics) IncTotalApplicationsFailing() {
-	m.application.WithLabelValues(AppFailing).Inc()
-}
+func (m *SchedulerMetrics) IncTotalApplicationsFailing() { _ = "STUB: not implemented"; return }
 
-func (m *SchedulerMetrics) DecTotalApplicationsFailing() {
-	m.application.WithLabelValues(AppFailing).Dec()
-}
+func (m *SchedulerMetrics) DecTotalApplicationsFailing() { _ = "STUB: not implemented"; return }
 
-func (m *SchedulerMetrics) IncTotalApplicationsFailed() {
-	m.application.WithLabelValues(AppFailed).Inc()
-}
+func (m *SchedulerMetrics) IncTotalApplicationsFailed() { _ = "STUB: not implemented"; return }
 
-func (m *SchedulerMetrics) IncTotalApplicationsCompleting() {
-	m.application.WithLabelValues(AppCompleting).Inc()
-}
+func (m *SchedulerMetrics) IncTotalApplicationsCompleting() { _ = "STUB: not implemented"; return }
 
-func (m *SchedulerMetrics) DecTotalApplicationsCompleting() {
-	m.application.WithLabelValues(AppCompleting).Dec()
-}
+func (m *SchedulerMetrics) DecTotalApplicationsCompleting() { _ = "STUB: not implemented"; return }
 
-func (m *SchedulerMetrics) IncTotalApplicationsResuming() {
-	m.application.WithLabelValues(AppResuming).Inc()
-}
+func (m *SchedulerMetrics) IncTotalApplicationsResuming() { _ = "STUB: not implemented"; return }
 
-func (m *SchedulerMetrics) DecTotalApplicationsResuming() {
-	m.application.WithLabelValues(AppResuming).Dec()
-}
+func (m *SchedulerMetrics) DecTotalApplicationsResuming() { _ = "STUB: not implemented"; return }
 
 func (m *SchedulerMetrics) GetTotalApplicationsResuming() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.application.WithLabelValues(AppResuming).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Gauge.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *SchedulerMetrics) IncTotalApplicationsCompleted() {
-	m.application.WithLabelValues(AppCompleted).Inc()
-}
+func (m *SchedulerMetrics) IncTotalApplicationsCompleted() { _ = "STUB: not implemented"; return }
 
 func (m *SchedulerMetrics) GetTotalApplicationsCompleted() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.application.WithLabelValues(AppCompleted).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Gauge.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *SchedulerMetrics) IncActiveNodes() {
-	m.node.WithLabelValues(NodeActive).Inc()
-}
+func (m *SchedulerMetrics) IncActiveNodes() { _ = "STUB: not implemented"; return }
 
-func (m *SchedulerMetrics) DecActiveNodes() {
-	m.node.WithLabelValues(NodeActive).Dec()
-}
+func (m *SchedulerMetrics) DecActiveNodes() { _ = "STUB: not implemented"; return }
 
-func (m *SchedulerMetrics) IncFailedNodes() {
-	m.node.WithLabelValues(AppFailed).Inc()
-}
+func (m *SchedulerMetrics) IncFailedNodes() { _ = "STUB: not implemented"; return }
 
-func (m *SchedulerMetrics) DecFailedNodes() {
-	m.node.WithLabelValues(AppFailed).Dec()
-}
+func (m *SchedulerMetrics) DecFailedNodes() { _ = "STUB: not implemented"; return }
 
-func (m *SchedulerMetrics) GetFailedNodes() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.node.WithLabelValues(AppFailed).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Gauge.Value), nil
-	}
-	return -1, err
-}
+func (m *SchedulerMetrics) GetFailedNodes() (int, error) { _ = "STUB: not implemented"; return 0, nil }
 
 func (m *SchedulerMetrics) SetNodeResourceUsage(resourceName string, rangeIdx int, value float64) {
-	m.lock.Lock()
-	defer m.lock.Unlock()
-	var resourceMetrics *prometheus.GaugeVec
-	resourceMetrics, ok := m.nodeResourceUsage[resourceName]
-	if !ok {
-		metricsName := fmt.Sprintf("%s_node_usage_total", formatMetricName(resourceName))
-		resourceMetrics = prometheus.NewGaugeVec(
-			prometheus.GaugeOpts{
-				Namespace: Namespace,
-				Subsystem: SchedulerSubsystem,
-				Name:      metricsName,
-				Help:      "Total resource usage of node, by resource name.",
-			}, []string{"range"})
-		if err := prometheus.Register(resourceMetrics); err != nil {
-			log.Log(log.Metrics).Warn("failed to register metrics collector", zap.Error(err))
-			return
-		}
-		m.nodeResourceUsage[resourceName] = resourceMetrics
-	}
-	resourceMetrics.WithLabelValues(resourceUsageRangeBuckets[rangeIdx]).Set(value)
+	_ = "STUB: not implemented"
+	return
 }
 
-func (m *SchedulerMetrics) IncDrainingNodes() {
-	m.node.WithLabelValues(NodeDraining).Inc()
-}
+func (m *SchedulerMetrics) IncDrainingNodes() { _ = "STUB: not implemented"; return }
 
-func (m *SchedulerMetrics) DecDrainingNodes() {
-	m.node.WithLabelValues(NodeDraining).Dec()
-}
+func (m *SchedulerMetrics) DecDrainingNodes() { _ = "STUB: not implemented"; return }
 
 func (m *SchedulerMetrics) GetDrainingNodes() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.node.WithLabelValues(NodeDraining).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Gauge.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *SchedulerMetrics) IncTotalDecommissionedNodes() {
-	m.node.WithLabelValues(NodeDecommissioned).Inc()
-}
+func (m *SchedulerMetrics) IncTotalDecommissionedNodes() { _ = "STUB: not implemented"; return }

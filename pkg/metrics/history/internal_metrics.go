@@ -44,41 +44,20 @@ type MetricsRecord struct {
 }
 
 func NewInternalMetricsHistory(limit int) *InternalMetricsHistory {
-	return &InternalMetricsHistory{
-		records: make([]*MetricsRecord, limit),
-		limit:   limit,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (h *InternalMetricsHistory) Store(totalApplications, totalContainers int) {
-	h.Lock()
-	defer h.Unlock()
-
-	h.records[h.pointer] = &MetricsRecord{
-		time.Now(),
-		totalApplications,
-		totalContainers,
-	}
-	h.pointer++
-	if h.pointer == h.limit {
-		h.pointer = 0
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // contract: the non-nil values are ordered by the time of addition
 // may contains nil values, those should be handled (filtered) on the caller's side
 func (h *InternalMetricsHistory) GetRecords() []*MetricsRecord {
-	h.RLock()
-	defer h.RUnlock()
-
-	returnRecords := make([]*MetricsRecord, h.limit-h.pointer)
-	copy(returnRecords, h.records[h.pointer:])
-	returnRecords = append(returnRecords, h.records[:h.pointer]...)
-	return returnRecords
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func (h *InternalMetricsHistory) GetLimit() int {
-	h.RLock()
-	defer h.RUnlock()
-	return h.limit
-}
+func (h *InternalMetricsHistory) GetLimit() int { _ = "STUB: not implemented"; return 0 }

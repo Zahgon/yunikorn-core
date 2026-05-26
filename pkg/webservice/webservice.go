@@ -19,17 +19,11 @@
 package webservice
 
 import (
-	"context"
-	"errors"
 	"net/http"
 	"sync/atomic"
-	"time"
 
 	"github.com/julienschmidt/httprouter"
 
-	"go.uber.org/zap"
-
-	"github.com/apache/yunikorn-core/pkg/log"
 	"github.com/apache/yunikorn-core/pkg/metrics/history"
 	"github.com/apache/yunikorn-core/pkg/scheduler"
 )
@@ -41,60 +35,21 @@ type WebService struct {
 	httpServer *http.Server
 }
 
-func newRouter() *httprouter.Router {
-	router := httprouter.New()
-	for _, webRoute := range webRoutes {
-		handler := loggingHandler(webRoute.HandlerFunc, webRoute.Name)
-		router.Handler(webRoute.Method, webRoute.Pattern, handler)
-	}
-	return router
-}
+func newRouter() *httprouter.Router { _ = "STUB: not implemented"; return nil }
 
 func loggingHandler(inner http.Handler, name string) http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		start := time.Now()
-		inner.ServeHTTP(w, r)
-		log.Log(log.REST).Debug("Web router call details",
-			zap.String("name", name),
-			zap.String("method", r.Method),
-			zap.String("uri", r.RequestURI),
-			zap.Duration("duration", time.Since(start)))
-	}
+	_ = "STUB: not implemented"
+	return *new(http.HandlerFunc)
 }
 
 // StartWebApp starts the web app on the default port.
-func (m *WebService) StartWebApp() {
-	router := newRouter()
-	m.httpServer = &http.Server{
-		Addr:              ":9080",
-		Handler:           router,
-		ReadHeaderTimeout: 10 * time.Second,
-	}
-
-	log.Log(log.REST).Info("web-app started", zap.Int("port", 9080))
-	go func() {
-		httpError := m.httpServer.ListenAndServe()
-		if httpError != nil && !errors.Is(httpError, http.ErrServerClosed) {
-			log.Log(log.REST).Error("HTTP serving error",
-				zap.Error(httpError))
-		}
-	}()
-}
+func (m *WebService) StartWebApp() { _ = "STUB: not implemented"; return }
 
 func NewWebApp(context *scheduler.ClusterContext, internalMetrics *history.InternalMetricsHistory) *WebService {
-	m := &WebService{}
-	schedulerContext.Store(context)
-	imHistory = internalMetrics
-	return m
-}
-
-func (m *WebService) StopWebApp() error {
-	if m.httpServer != nil {
-		// graceful shutdown in 5 seconds
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		defer cancel()
-		return m.httpServer.Shutdown(ctx)
-	}
-
+	_ = "STUB: not implemented"
 	return nil
 }
+
+func (m *WebService) StopWebApp() error { _ = "STUB: not implemented"; return nil }
+
+// graceful shutdown in 5 seconds

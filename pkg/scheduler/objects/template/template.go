@@ -35,103 +35,37 @@ type Template struct {
 // It returns error if it fails to parse configs.
 // It returns nil value if the configs.ChildTemplate is empty
 func FromConf(template *configs.ChildTemplate) (*Template, error) {
-	if template == nil || isChildTemplateEmpty(template) {
-		return nil, nil
-	}
-
-	maxResource, err := resources.NewResourceFromConf(template.Resources.Max)
-	if err != nil {
-		return nil, err
-	}
-
-	guaranteedResource, err := resources.NewResourceFromConf(template.Resources.Guaranteed)
-	if err != nil {
-		return nil, err
-	}
-
-	return newTemplate(template.MaxApplications, template.Properties, maxResource, guaranteedResource), nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func isChildTemplateEmpty(template *configs.ChildTemplate) bool {
-	return template.MaxApplications == 0 &&
-		isMapEmpty(template.Properties) &&
-		isMapEmpty(template.Resources.Guaranteed) &&
-		isMapEmpty(template.Resources.Max)
+	_ = "STUB: not implemented"
+	return false
 }
 
 // A non-empty list of empty property values is also empty
-func isMapEmpty(m map[string]string) bool {
-	for k, v := range m {
-		if k != "" && v != "" {
-			return false
-		}
-	}
-	return true
-}
+func isMapEmpty(m map[string]string) bool { _ = "STUB: not implemented"; return false }
 
 func newTemplate(maxApplications uint64, properties map[string]string, maxResource *resources.Resource, guaranteedResource *resources.Resource) *Template {
-	template := &Template{
-		maxApplications:    maxApplications,
-		properties:         make(map[string]string),
-		maxResource:        nil,
-		guaranteedResource: nil,
-	}
-
-	if resources.StrictlyGreaterThanZero(maxResource) {
-		template.maxResource = maxResource.Clone()
-	}
-
-	if resources.StrictlyGreaterThanZero(guaranteedResource) {
-		template.guaranteedResource = guaranteedResource.Clone()
-	}
-
-	for k, v := range properties {
-		if k != "" && v != "" {
-			template.properties[k] = v
-		}
-	}
-	return template
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // GetMaxApplications returns max applications.
-func (t *Template) GetMaxApplications() uint64 {
-	return t.maxApplications
-}
+func (t *Template) GetMaxApplications() uint64 { _ = "STUB: not implemented"; return 0 }
 
 // GetProperties returns a copy of properties. An empty map replaces the null value
-func (t *Template) GetProperties() map[string]string {
-	props := make(map[string]string)
-	for k, v := range t.properties {
-		props[k] = v
-	}
-	return props
-}
+func (t *Template) GetProperties() map[string]string { _ = "STUB: not implemented"; return nil }
 
 // GetMaxResource returns a copy of max resource. it can be null
-func (t *Template) GetMaxResource() *resources.Resource {
-	if t == nil {
-		return nil
-	}
-	return t.maxResource.Clone()
-}
+func (t *Template) GetMaxResource() *resources.Resource { _ = "STUB: not implemented"; return nil }
 
 // GetGuaranteedResource returns a copy of guaranteed resource. it can be null
 func (t *Template) GetGuaranteedResource() *resources.Resource {
-	if t == nil {
-		return nil
-	}
-	return t.guaranteedResource.Clone()
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // GetTemplateInfo converts this to a TemplateInfo
-func (t *Template) GetTemplateInfo() *dao.TemplateInfo {
-	if t == nil {
-		return nil
-	}
-	return &dao.TemplateInfo{
-		MaxApplications:    t.GetMaxApplications(),
-		Properties:         t.GetProperties(),
-		MaxResource:        t.maxResource.DAOMap(),
-		GuaranteedResource: t.guaranteedResource.DAOMap(),
-	}
-}
+func (t *Template) GetTemplateInfo() *dao.TemplateInfo { _ = "STUB: not implemented"; return nil }

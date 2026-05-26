@@ -19,11 +19,7 @@
 package resources
 
 import (
-	"errors"
-	"math/big"
 	"regexp"
-	"strconv"
-	"strings"
 )
 
 // This code handles parsing of SI units in quantities:
@@ -56,46 +52,19 @@ var multipliers = map[string]int64{
 
 // ParseQuantity is used to parse user-provided values into int64 quantities.
 func ParseQuantity(value string) (Quantity, error) {
-	return parse(value, false)
+	_ = "STUB: not implemented"
+	return *new(Quantity), nil
 }
 
 // ParseVCore is similar to ParseQuantity but allows the 'm' suffix. Additionally, the base unit returned is a
 // millicore, so values without units will be converted to milliCPUs (i.e. '10' will result in 10000, and '500m' will
 // result in 500).
 func ParseVCore(value string) (Quantity, error) {
-	return parse(value, true)
+	_ = "STUB: not implemented"
+	return *new(Quantity), nil
 }
 
 func parse(value string, milli bool) (Quantity, error) {
-	value = strings.TrimSpace(value)
-
-	parts := legal.FindStringSubmatch(value)
-	if len(parts) == 0 {
-		return 0, errors.New("invalid quantity")
-	}
-	number := parts[1]
-	suffix := parts[2]
-
-	result, err := strconv.ParseInt(number, 10, 64)
-	if err != nil {
-		return 0, errors.New("invalid quantity: overflow")
-	}
-
-	scale, ok := multipliers[suffix]
-	if !ok || (suffix == "m" && !milli) {
-		return 0, errors.New("invalid suffix")
-	}
-
-	bigResult := big.NewInt(result)
-	bigScale := big.NewInt(scale)
-	bigResult = bigResult.Mul(bigResult, bigScale)
-	if milli && suffix != "m" {
-		bigResult.Mul(bigResult, big.NewInt(1000))
-	}
-	if !bigResult.IsInt64() {
-		return 0, errors.New("invalid quantity: overflow")
-	}
-	result = bigResult.Int64()
-
-	return Quantity(result), nil
+	_ = "STUB: not implemented"
+	return *new(Quantity), nil
 }

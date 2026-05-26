@@ -20,15 +20,6 @@ package entrypoint
 
 import (
 	"go.uber.org/zap"
-
-	"github.com/apache/yunikorn-core/pkg/events"
-	"github.com/apache/yunikorn-core/pkg/handler"
-	"github.com/apache/yunikorn-core/pkg/log"
-	"github.com/apache/yunikorn-core/pkg/metrics"
-	"github.com/apache/yunikorn-core/pkg/metrics/history"
-	"github.com/apache/yunikorn-core/pkg/rmproxy"
-	"github.com/apache/yunikorn-core/pkg/scheduler"
-	"github.com/apache/yunikorn-core/pkg/webservice"
 )
 
 // options used to control how services are started
@@ -38,79 +29,25 @@ type startupOptions struct {
 	metricsHistorySize int
 }
 
-func StartAllServices() *ServiceContext {
-	log.Log(log.Entrypoint).Info("ServiceContext start all services")
-	return startAllServicesWithParameters(
-		startupOptions{
-			manualScheduleFlag: false,
-			startWebAppFlag:    true,
-			metricsHistorySize: 1440,
-		})
-}
+func StartAllServices() *ServiceContext { _ = "STUB: not implemented"; return nil }
 
 // VisibleForTesting
 func StartAllServicesWithParams(manualSchedule, withWebapp bool) *ServiceContext {
-	log.Log(log.Entrypoint).Info("ServiceContext start all services")
-	return startAllServicesWithParameters(
-		startupOptions{
-			manualScheduleFlag: manualSchedule,
-			startWebAppFlag:    withWebapp,
-			metricsHistorySize: 1440,
-		})
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func StartAllServicesWithLogger(logger *zap.Logger, zapConfigs *zap.Config) *ServiceContext {
-	log.InitializeLogger(logger, zapConfigs)
-	return StartAllServices()
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // Visible by tests
-func StartAllServicesWithManualScheduler() *ServiceContext {
-	log.Log(log.Entrypoint).Info("ServiceContext start all services (manual scheduler)")
-	return startAllServicesWithParameters(
-		startupOptions{
-			manualScheduleFlag: true,
-			startWebAppFlag:    false,
-			metricsHistorySize: 0,
-		})
-}
+func StartAllServicesWithManualScheduler() *ServiceContext { _ = "STUB: not implemented"; return nil }
 
 func startAllServicesWithParameters(opts startupOptions) *ServiceContext {
-	log.Log(log.Entrypoint).Info("Starting event system")
-	events.GetEventSystem().StartService()
-
-	sched := scheduler.NewScheduler()
-	proxy := rmproxy.NewRMProxy(sched)
-	eventHandler := handler.EventHandlers{
-		SchedulerEventHandler: sched,
-		RMProxyEventHandler:   proxy,
-	}
-
-	// start services
-	log.Log(log.Entrypoint).Info("ServiceContext start scheduling services")
-	sched.StartService(eventHandler, opts.manualScheduleFlag)
-	proxy.StartService()
-
-	context := &ServiceContext{
-		RMProxy:   proxy,
-		Scheduler: sched,
-	}
-
-	var imHistory *history.InternalMetricsHistory
-	if opts.metricsHistorySize != 0 {
-		log.Log(log.Entrypoint).Info("creating InternalMetricsHistory")
-		imHistory = history.NewInternalMetricsHistory(opts.metricsHistorySize)
-		metricsCollector := metrics.NewInternalMetricsCollector(imHistory)
-		metricsCollector.StartService()
-		context.MetricsCollector = metricsCollector
-	}
-
-	if opts.startWebAppFlag {
-		log.Log(log.Entrypoint).Info("ServiceContext start web application service")
-		webapp := webservice.NewWebApp(sched.GetClusterContext(), imHistory)
-		webapp.StartWebApp()
-		context.WebApp = webapp
-	}
-
-	return context
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// start services

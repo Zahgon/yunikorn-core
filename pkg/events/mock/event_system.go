@@ -29,39 +29,32 @@ type EventSystem struct {
 }
 
 func (m *EventSystem) CreateEventStream(_ string, _ uint64) *events.EventStream {
+	_ = "STUB: not implemented"
 	return nil
 }
 
-func (m *EventSystem) RemoveStream(_ *events.EventStream) {
-}
+func (m *EventSystem) RemoveStream(_ *events.EventStream) { _ = "STUB: not implemented"; return }
 
-func (m *EventSystem) AddEvent(event *si.EventRecord) {
-	m.Events = append(m.Events, event)
-}
+func (m *EventSystem) AddEvent(event *si.EventRecord) { _ = "STUB: not implemented"; return }
 
-func (m *EventSystem) StartService() {}
+func (m *EventSystem) StartService() { _ = "STUB: not implemented"; return }
 
-func (m *EventSystem) Stop() {}
+func (m *EventSystem) Stop() { _ = "STUB: not implemented"; return }
 
-func (m *EventSystem) Reset() {
-	m.Events = make([]*si.EventRecord, 0)
-}
+func (m *EventSystem) Reset() { _ = "STUB: not implemented"; return }
 
 func (m *EventSystem) GetEventsFromID(uint64, uint64) ([]*si.EventRecord, uint64, uint64) {
+	_ = "STUB: not implemented"
 	return nil, 0, 0
 }
 
-func (m *EventSystem) IsEventTrackingEnabled() bool {
-	return m.enabled
-}
+func (m *EventSystem) IsEventTrackingEnabled() bool { _ = "STUB: not implemented"; return false }
 
 func (m *EventSystem) GetEventStreams() []events.EventStreamData {
+	_ = "STUB: not implemented"
 	return nil
 }
 
-func NewEventSystem() *EventSystem {
-	return &EventSystem{Events: make([]*si.EventRecord, 0), enabled: true}
-}
-func NewEventSystemDisabled() *EventSystem {
-	return &EventSystem{Events: make([]*si.EventRecord, 0), enabled: false}
-}
+func NewEventSystem() *EventSystem { _ = "STUB: not implemented"; return nil }
+
+func NewEventSystemDisabled() *EventSystem { _ = "STUB: not implemented"; return nil }

@@ -19,9 +19,6 @@
 package events
 
 import (
-	"fmt"
-	"sort"
-	"strconv"
 	"time"
 
 	"golang.org/x/time/rate"
@@ -38,99 +35,52 @@ type AskEvents struct {
 }
 
 func (ae *AskEvents) SendRequestExceedsQueueHeadroom(allocKey, appID string, headroom, allocatedResource *resources.Resource, queuePath string) {
-	if !ae.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	message := fmt.Sprintf("Request '%s' does not fit in queue '%s' (requested %s, available %s)", allocKey, queuePath, allocatedResource, headroom)
-	event := events.CreateRequestEventRecord(allocKey, appID, message, allocatedResource)
-	ae.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (ae *AskEvents) SendRequestFitsInQueue(allocKey, appID, queuePath string, allocatedResource *resources.Resource) {
-	if !ae.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	message := fmt.Sprintf("Request '%s' has become schedulable in queue '%s'", allocKey, queuePath)
-	event := events.CreateRequestEventRecord(allocKey, appID, message, allocatedResource)
-	ae.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (ae *AskEvents) SendRequestExceedsUserQuota(allocKey, appID string, headroom, allocatedResource *resources.Resource) {
-	if !ae.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	message := fmt.Sprintf("Request '%s' exceeds the available user quota (requested %s, available %s)", allocKey, allocatedResource, headroom)
-	event := events.CreateRequestEventRecord(allocKey, appID, message, allocatedResource)
-	ae.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (ae *AskEvents) SendRequestFitsInUserQuota(allocKey, appID string, allocatedResource *resources.Resource) {
-	if !ae.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	message := fmt.Sprintf("Request '%s' fits in the available user quota", allocKey)
-	event := events.CreateRequestEventRecord(allocKey, appID, message, allocatedResource)
-	ae.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (ae *AskEvents) SendPredicatesFailed(allocKey, appID string, predicateErrors map[string]int, allocatedResource *resources.Resource) {
-	if !ae.eventSystem.IsEventTrackingEnabled() || !ae.predicateLimiter.Allow() {
-		return
-	}
-
-	messages := make([]string, 0, len(predicateErrors))
-	for k := range predicateErrors {
-		messages = append(messages, k)
-	}
-	sort.Strings(messages) // make sure we always have the same string regardless of iteration order
-
-	var failures string
-	for _, m := range messages {
-		times := strconv.Itoa(predicateErrors[m])
-		failures = failures + m + " (" + times + "x); " // example: "node(s) had taints that the pod didn't tolerate (5x);"
-	}
-
-	message := fmt.Sprintf("Unschedulable request '%s': %s", allocKey, failures)
-	event := events.CreateRequestEventRecord(allocKey, appID, message, allocatedResource)
-	ae.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
-func (ae *AskEvents) SendRequiredNodePreemptionFailed(allocKey, appID, node string, allocatedResource *resources.Resource) {
-	if !ae.eventSystem.IsEventTrackingEnabled() || !ae.reqNodeLimiter.Allow() {
-		return
-	}
+// make sure we always have the same string regardless of iteration order
 
-	message := fmt.Sprintf("Unschedulable request '%s' with required node '%s', no preemption victim found", allocKey, node)
-	event := events.CreateRequestEventRecord(allocKey, appID, message, allocatedResource)
-	ae.eventSystem.AddEvent(event)
+// example: "node(s) had taints that the pod didn't tolerate (5x);"
+
+func (ae *AskEvents) SendRequiredNodePreemptionFailed(allocKey, appID, node string, allocatedResource *resources.Resource) {
+	_ = "STUB: not implemented"
+	return
 }
 
 func (ae *AskEvents) SendPreemptedByScheduler(allocKey, appID, preemptorAllocKey, preemptorAppId, preemptorQueuePath string, allocatedResource *resources.Resource) {
-	if !ae.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	message := fmt.Sprintf("Preempted by %s from application %s in %s", preemptorAllocKey, preemptorAppId, preemptorQueuePath)
-	event := events.CreateRequestEventRecord(allocKey, appID, message, allocatedResource)
-	ae.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (ae *AskEvents) SendPreemptedByQuotaChange(allocKey, appID, queuePath string, allocatedResource *resources.Resource) {
-	if !ae.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	message := fmt.Sprintf("Preempted by Quota change enforcement process in %s", queuePath)
-	event := events.CreateRequestEventRecord(allocKey, appID, message, allocatedResource)
-	ae.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
-func NewAskEvents(evt events.EventSystem) *AskEvents {
-	return newAskEventsWithRate(evt, 15*time.Second, 1)
-}
+func NewAskEvents(evt events.EventSystem) *AskEvents { _ = "STUB: not implemented"; return nil }
 
 func newAskEventsWithRate(evt events.EventSystem, interval time.Duration, burst int) *AskEvents {
-	return &AskEvents{
-		eventSystem:      evt,
-		predicateLimiter: rate.NewLimiter(rate.Every(interval), burst),
-		reqNodeLimiter:   rate.NewLimiter(rate.Every(interval), burst),
-	}
+	_ = "STUB: not implemented"
+	return nil
 }

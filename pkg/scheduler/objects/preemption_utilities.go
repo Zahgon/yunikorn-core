@@ -19,9 +19,6 @@
 package objects
 
 import (
-	"sort"
-	"time"
-
 	"github.com/apache/yunikorn-core/pkg/common/resources"
 )
 
@@ -30,110 +27,35 @@ import (
 // 2. By priority (least priority ask placed first),
 // 3. By Create time or age of the ask (younger ask placed first),
 // 4. By resource (ask with lesser allocated resources placed first)
-func SortAllocations(allocations []*Allocation) {
-	sort.SliceStable(allocations, func(i, j int) bool {
-		l := allocations[i]
-		r := allocations[j]
+func SortAllocations(allocations []*Allocation) { _ = "STUB: not implemented"; return }
 
-		// sort based on the type
-		lAskType := 1         // regular pod
-		if l.IsOriginator() { // driver/owner pod
-			lAskType = 3
-		} else if !l.IsAllowPreemptSelf() { // opted out pod
-			lAskType = 2
-		}
-		rAskType := 1
-		if r.IsOriginator() {
-			rAskType = 3
-		} else if !r.IsAllowPreemptSelf() {
-			rAskType = 2
-		}
-		if lAskType < rAskType {
-			return true
-		}
-		if lAskType > rAskType {
-			return false
-		}
+// sort based on the type
+// regular pod
+// driver/owner pod
 
-		// sort based on the priority
-		lPriority := l.GetPriority()
-		rPriority := r.GetPriority()
-		if lPriority < rPriority {
-			return true
-		}
-		if lPriority > rPriority {
-			return false
-		}
+// opted out pod
 
-		// sort based on the age
-		if !l.GetCreateTime().Equal(r.GetCreateTime()) {
-			return l.GetCreateTime().After(r.GetCreateTime())
-		}
+// sort based on the priority
 
-		// sort based on the allocated resource
-		lResource := l.GetAllocatedResource()
-		rResource := r.GetAllocatedResource()
-		if !resources.Equals(lResource, rResource) {
-			delta := resources.Sub(lResource, rResource)
-			return !resources.StrictlyGreaterThanZero(delta)
-		}
-		return true
-	})
-}
+// sort based on the age
+
+// sort based on the allocated resource
 
 func SortAllocationsBasedOnAsk(allocations []*Allocation, total, ask *resources.Resource) {
-	sort.SliceStable(allocations, func(i, j int) bool {
-		l := allocations[i]
-		r := allocations[j]
-
-		scoreLeft := scoreAllocationBasedOnAsk(l, ask)
-		scoreRight := scoreAllocationBasedOnAsk(r, ask)
-		if scoreLeft != scoreRight {
-			return scoreLeft > scoreRight
-		}
-
-		// sort based on the priority
-		lPriority := l.GetPriority()
-		rPriority := r.GetPriority()
-		if lPriority < rPriority {
-			return true
-		}
-		if lPriority > rPriority {
-			return false
-		}
-
-		// sort based on the age (limiting the boundary to hour max)
-		lHour := l.GetCreateTime().Truncate(time.Hour)
-		rHour := r.GetCreateTime().Truncate(time.Hour)
-		if !lHour.Equal(rHour) {
-			return lHour.After(rHour)
-		}
-
-		// sort based on the allocated resource
-		lResource := l.GetAllocatedResource()
-		rResource := r.GetAllocatedResource()
-		comp := resources.CompUsageRatioSpecificTypes(lResource, rResource, total, ask)
-		if comp == -1 {
-			return true
-		}
-		if comp == 1 {
-			return false
-		}
-		return true
-	})
+	_ = "STUB: not implemented"
+	return
 }
+
+// sort based on the priority
+
+// sort based on the age (limiting the boundary to hour max)
+
+// sort based on the allocated resource
 
 // scoreAllocation generates a relative score for an allocation. Lower-scored allocations are considered more likely
 // preemption candidates. Tasks which have opted into preemption are considered first, then tasks which are not
 // application originators.
 func scoreAllocationBasedOnAsk(allocation *Allocation, ask *resources.Resource) uint64 {
-	var score uint64 = 0
-	if allocation.IsOriginator() {
-		score |= scoreOriginator
-	}
-	if !allocation.IsAllowPreemptSelf() {
-		score |= scoreNoPreempt
-	}
-	score += allocation.GetAllocatedResource().TypeMatching(ask)
-	return score
+	_ = "STUB: not implemented"
+	return 0
 }

@@ -21,9 +21,6 @@ package metrics
 import (
 	"time"
 
-	"go.uber.org/zap"
-
-	"github.com/apache/yunikorn-core/pkg/log"
 	"github.com/apache/yunikorn-core/pkg/metrics/history"
 )
 
@@ -40,61 +37,18 @@ type InternalMetricsCollector interface {
 }
 
 func NewInternalMetricsCollector(hcInfo *history.InternalMetricsHistory) *internalMetricsCollector {
-	return newInternalMetricsCollector(hcInfo, 1*time.Minute)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // create a internalMetricsCollector with specify tick duration.
 func newInternalMetricsCollector(hcInfo *history.InternalMetricsHistory, tickerDefault time.Duration) *internalMetricsCollector {
-	finished := make(chan struct{})
-	ticker := time.NewTicker(tickerDefault)
-
-	return &internalMetricsCollector{
-		ticker,
-		finished,
-		hcInfo,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func (u *internalMetricsCollector) StartService() {
-	go func() {
-		log.Log(log.Metrics).Info("Starting internal metrics collector")
-		for {
-			select {
-			case <-u.stopped:
-				return
-			case <-u.ticker.C:
-				u.store()
-			}
-		}
-	}()
-}
+func (u *internalMetricsCollector) StartService() { _ = "STUB: not implemented"; return }
 
-func (u *internalMetricsCollector) store() {
-	log.Log(log.Metrics).Debug("Adding current status to historical partition data")
+func (u *internalMetricsCollector) store() { _ = "STUB: not implemented"; return }
 
-	totalAppsRunning, err := m.scheduler.GetTotalApplicationsRunning()
-	if err != nil {
-		log.Log(log.Metrics).Warn("Could not encode totalApplications metric.", zap.Error(err))
-		totalAppsRunning = -1
-	}
-	allocatedContainers, err := m.scheduler.getAllocatedContainers()
-	if err != nil {
-		log.Log(log.Metrics).Warn("Could not encode allocatedContainers metric.", zap.Error(err))
-	}
-	releasedContainers, err := m.scheduler.getReleasedContainers()
-	if err != nil {
-		log.Log(log.Metrics).Warn("Could not encode releasedContainers metric.", zap.Error(err))
-	}
-	totalContainersRunning := allocatedContainers - releasedContainers
-	if totalContainersRunning < 0 {
-		log.Log(log.Metrics).Warn("Could not calculate the totalContainersRunning.",
-			zap.Int("allocatedContainers", allocatedContainers),
-			zap.Int("releasedContainers", releasedContainers))
-	}
-	u.metricsHistory.Store(totalAppsRunning, totalContainersRunning)
-}
-
-func (u *internalMetricsCollector) Stop() {
-	log.Log(log.Metrics).Info("Stopping internal metrics collector")
-	close(u.stopped)
-}
+func (u *internalMetricsCollector) Stop() { _ = "STUB: not implemented"; return }

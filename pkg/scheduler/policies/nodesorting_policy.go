@@ -18,10 +18,6 @@
 
 package policies
 
-import (
-	"fmt"
-)
-
 type SortingPolicy int
 
 const (
@@ -29,18 +25,11 @@ const (
 	FairnessPolicy
 )
 
-func (nsp SortingPolicy) String() string {
-	return [...]string{"binpacking", "fair"}[nsp]
-}
+func (nsp SortingPolicy) String() string { _ = "STUB: not implemented"; return "" }
 
 func SortingPolicyFromString(str string) (SortingPolicy, error) {
-	switch str {
+	_ = "STUB: not implemented"
+
 	// fair is the default policy when not set
-	case FairnessPolicy.String(), "":
-		return FairnessPolicy, nil
-	case BinPackingPolicy.String():
-		return BinPackingPolicy, nil
-	default:
-		return FairnessPolicy, fmt.Errorf("undefined policy: %s", str)
-	}
+	return *new(SortingPolicy), nil
 }

@@ -20,7 +20,6 @@ package rmproxy
 
 import (
 	"github.com/apache/yunikorn-core/pkg/locking"
-	"github.com/apache/yunikorn-core/pkg/rmproxy/rmevent"
 )
 
 // MockedRMProxy Implements RMProxy Mock Event Handler for testing
@@ -30,46 +29,13 @@ type MockedRMProxy struct {
 	locking.RWMutex
 }
 
-func NewMockedRMProxy() *MockedRMProxy {
-	return &MockedRMProxy{}
-}
+func NewMockedRMProxy() *MockedRMProxy { _ = "STUB: not implemented"; return nil }
 
 // HandleEvent implements event handling for a limited set of events for testing
-func (rmp *MockedRMProxy) HandleEvent(ev interface{}) {
-	rmp.Lock()
-	defer rmp.Unlock()
-	if rmp.events == nil {
-		rmp.events = make([]interface{}, 0)
-	}
-	rmp.events = append(rmp.events, ev)
-	var c chan *rmevent.Result
-	switch v := ev.(type) {
-	case *rmevent.RMApplicationUpdateEvent:
-		rmp.handled = true
-	case *rmevent.RMNewAllocationsEvent:
-		c = v.Channel
-	case *rmevent.RMReleaseAllocationEvent:
-		c = v.Channel
-	}
-	if c != nil {
-		go func(rc chan *rmevent.Result) {
-			rc <- &rmevent.Result{Succeeded: true, Reason: "test"}
-		}(c)
-	}
-}
+func (rmp *MockedRMProxy) HandleEvent(ev interface{}) { _ = "STUB: not implemented"; return }
 
 // IsHandled return the last action performed by the handler and reset
-func (rmp *MockedRMProxy) IsHandled() bool {
-	rmp.Lock()
-	defer rmp.Unlock()
-	keep := rmp.handled
-	rmp.handled = false
-	return keep
-}
+func (rmp *MockedRMProxy) IsHandled() bool { _ = "STUB: not implemented"; return false }
 
 // GetEvents return the list of events processed by the handler and reset
-func (rmp *MockedRMProxy) GetEvents() []interface{} {
-	rmp.RLock()
-	defer rmp.RUnlock()
-	return rmp.events
-}
+func (rmp *MockedRMProxy) GetEvents() []interface{} { _ = "STUB: not implemented"; return nil }

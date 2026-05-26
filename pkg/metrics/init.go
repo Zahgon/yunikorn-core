@@ -58,67 +58,24 @@ func init() {
 	})
 }
 
-func Reset() {
-	m.lock.Lock()
-	defer m.lock.Unlock()
-	m.scheduler.Reset()
-	m.event.Reset()
-	for _, qm := range m.queues {
-		qm.Reset()
-	}
-	m.runtime.Reset()
-}
+func Reset() { _ = "STUB: not implemented"; return }
 
-func GetSchedulerMetrics() *SchedulerMetrics {
-	return m.scheduler
-}
+func GetSchedulerMetrics() *SchedulerMetrics { _ = "STUB: not implemented"; return nil }
 
-func GetQueueMetrics(name string) *QueueMetrics {
-	m.lock.Lock()
-	defer m.lock.Unlock()
-	if qm, ok := m.queues[name]; ok {
-		return qm
-	}
-	queueMetrics := InitQueueMetrics(name)
-	m.queues[name] = queueMetrics
-	return queueMetrics
-}
+func GetQueueMetrics(name string) *QueueMetrics { _ = "STUB: not implemented"; return nil }
 
-func RemoveQueueMetrics(name string) {
-	m.lock.Lock()
-	defer m.lock.Unlock()
-	if metrics, ok := m.queues[name]; ok {
-		metrics.UnregisterMetrics()
-		delete(m.queues, name)
-	}
-}
+func RemoveQueueMetrics(name string) { _ = "STUB: not implemented"; return }
 
-func GetEventMetrics() *EventMetrics {
-	return m.event
-}
+func GetEventMetrics() *EventMetrics { _ = "STUB: not implemented"; return nil }
 
 func GetRuntimeMetrics() *RuntimeMetrics {
-	return m.runtime
+	_ = "STUB: not implemented"
+
+	// Format metric name based on the definition of metric name in prometheus, as per
+	// https://prometheus.io/docs/concepts/data_model/#metric-names-and-labels
+	return nil
 }
 
-// Format metric name based on the definition of metric name in prometheus, as per
-// https://prometheus.io/docs/concepts/data_model/#metric-names-and-labels
-func formatMetricName(metricName string) string {
-	if len(metricName) == 0 {
-		return metricName
-	}
-	newBytes := make([]byte, len(metricName))
-	for i := 0; i < len(metricName); i++ {
-		b := metricName[i]
-		// nolint: staticcheck
-		if !((b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') || b == '_' || b == ':' || (b >= '0' && b <= '9')) {
-			newBytes[i] = MetricNameInvalidByteReplacement
-		} else {
-			newBytes[i] = b
-		}
-	}
-	if '0' <= metricName[0] && metricName[0] <= '9' {
-		return string(MetricNameInvalidByteReplacement) + string(newBytes)
-	}
-	return string(newBytes)
-}
+func formatMetricName(metricName string) string { _ = "STUB: not implemented"; return "" }
+
+// nolint: staticcheck

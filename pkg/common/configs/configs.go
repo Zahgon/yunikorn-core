@@ -78,63 +78,27 @@ type SchedulerConfigContext struct {
 }
 
 func (ctx *SchedulerConfigContext) Set(policyGroup string, config *SchedulerConfig) {
-	ctx.lock.Lock()
-	defer ctx.lock.Unlock()
-	ctx.configs[policyGroup] = config
+	_ = "STUB: not implemented"
+	return
 }
 
 func (ctx *SchedulerConfigContext) Get(policyGroup string) *SchedulerConfig {
-	ctx.lock.RLock()
-	defer ctx.lock.RUnlock()
-	return ctx.configs[policyGroup]
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // AddConfigMapCallback registers a callback to detect configuration updates
-func AddConfigMapCallback(id string, callback func()) {
-	configMapLock.Lock()
-	defer configMapLock.Unlock()
-	configMapCallbacks[id] = callback
-}
+func AddConfigMapCallback(id string, callback func()) { _ = "STUB: not implemented"; return }
 
 // RemoveConfigMapCallback removes a previously registered configuration update callback
-func RemoveConfigMapCallback(id string) {
-	configMapLock.Lock()
-	defer configMapLock.Unlock()
-	delete(configMapCallbacks, id)
-}
+func RemoveConfigMapCallback(id string) { _ = "STUB: not implemented"; return }
 
 // Gets the ConfigMap
-func GetConfigMap() map[string]string {
-	configMapLock.RLock()
-	defer configMapLock.RUnlock()
-	return configMap
-}
+func GetConfigMap() map[string]string { _ = "STUB: not implemented"; return nil }
 
 // Sets the ConfigMap based on configuration refresh
-func SetConfigMap(newConfigMap map[string]string) {
-	defer processConfigMapCallbacks()
+func SetConfigMap(newConfigMap map[string]string) { _ = "STUB: not implemented"; return }
 
-	configMapLock.Lock()
-	defer configMapLock.Unlock()
+func processConfigMapCallbacks() { _ = "STUB: not implemented"; return }
 
-	if newConfigMap == nil {
-		newConfigMap = make(map[string]string)
-	}
-	configMap = newConfigMap
-}
-
-func processConfigMapCallbacks() {
-	for _, callback := range getConfigMapCallbacks() {
-		callback()
-	}
-}
-
-func getConfigMapCallbacks() []func() {
-	configMapLock.RLock()
-	defer configMapLock.RUnlock()
-	result := make([]func(), 0)
-	for _, callback := range configMapCallbacks {
-		result = append(result, callback)
-	}
-	return result
-}
+func getConfigMapCallbacks() []func() { _ = "STUB: not implemented"; return nil }

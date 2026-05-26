@@ -19,12 +19,7 @@
 package objects
 
 import (
-	"context"
-
 	"github.com/looplab/fsm"
-	"go.uber.org/zap"
-
-	"github.com/apache/yunikorn-core/pkg/log"
 )
 
 // ----------------------------------
@@ -39,9 +34,7 @@ const (
 	Stop
 )
 
-func (oe ObjectEvent) String() string {
-	return [...]string{"Remove", "Start", "Stop"}[oe]
-}
+func (oe ObjectEvent) String() string { _ = "STUB: not implemented"; return "" }
 
 // ----------------------------------
 // object states
@@ -55,35 +48,6 @@ const (
 	Stopped
 )
 
-func (os ObjectState) String() string {
-	return [...]string{"Active", "Draining", "Stopped"}[os]
-}
+func (os ObjectState) String() string { _ = "STUB: not implemented"; return "" }
 
-func NewObjectState() *fsm.FSM {
-	return fsm.NewFSM(
-		Active.String(), fsm.Events{
-			{
-				Name: Remove.String(),
-				Src:  []string{Active.String(), Draining.String()},
-				Dst:  Draining.String(),
-			}, {
-				Name: Start.String(),
-				Src:  []string{Active.String(), Stopped.String(), Draining.String()},
-				Dst:  Active.String(),
-			}, {
-				Name: Stop.String(),
-				Src:  []string{Active.String(), Stopped.String()},
-				Dst:  Stopped.String(),
-			},
-		},
-		fsm.Callbacks{
-			"enter_state": func(_ context.Context, event *fsm.Event) {
-				log.Log(log.SchedFSM).Info("object transition",
-					zap.Any("object", event.Args[0]),
-					zap.String("source", event.Src),
-					zap.String("destination", event.Dst),
-					zap.String("event", event.Event))
-			},
-		},
-	)
-}
+func NewObjectState() *fsm.FSM { _ = "STUB: not implemented"; return nil }

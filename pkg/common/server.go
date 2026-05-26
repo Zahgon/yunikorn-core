@@ -20,16 +20,10 @@ package common
 
 import (
 	"context"
-	"fmt"
-	"net"
-	"os"
-	"strings"
 	"sync"
 
-	"go.uber.org/zap"
 	"google.golang.org/grpc"
 
-	"github.com/apache/yunikorn-core/pkg/log"
 	"github.com/apache/yunikorn-scheduler-interface/lib/go/si"
 )
 
@@ -46,7 +40,8 @@ type NonBlockingGRPCServer interface {
 }
 
 func NewNonBlockingGRPCServer() NonBlockingGRPCServer {
-	return &nonBlockingGRPCServer{}
+	_ = "STUB: not implemented"
+	return *new(NonBlockingGRPCServer)
 }
 
 // NonBlocking server
@@ -56,87 +51,34 @@ type nonBlockingGRPCServer struct {
 }
 
 func (s *nonBlockingGRPCServer) Start(endpoint string, ss si.SchedulerServer) {
-	s.wg.Add(1)
-
-	go s.serve(endpoint, ss)
+	_ = "STUB: not implemented"
+	return
 }
 
-func (s *nonBlockingGRPCServer) Wait() {
-	s.wg.Wait()
-}
+func (s *nonBlockingGRPCServer) Wait() { _ = "STUB: not implemented"; return }
 
-func (s *nonBlockingGRPCServer) Stop() {
-	s.server.GracefulStop()
-}
+func (s *nonBlockingGRPCServer) Stop() { _ = "STUB: not implemented"; return }
 
-func (s *nonBlockingGRPCServer) ForceStop() {
-	s.server.Stop()
-}
+func (s *nonBlockingGRPCServer) ForceStop() { _ = "STUB: not implemented"; return }
 
 func ParseEndpoint(ep string) (string, string, error) {
-	if strings.HasPrefix(strings.ToLower(ep), "unix://") || strings.HasPrefix(strings.ToLower(ep), "tcp://") {
-		s := strings.SplitN(ep, "://", 2)
-		if s[1] != "" {
-			return s[0], s[1], nil
-		}
-	}
-	return "", "", fmt.Errorf("invalid endpoint: %v", ep)
+	_ = "STUB: not implemented"
+	return "", "", nil
 }
 
 // Logging unary interceptor function to log every RPC call
 func logGRPC(ctx context.Context, req interface{}, info *grpc.UnaryServerInfo, handler grpc.UnaryHandler) (interface{}, error) {
-	log.Log(log.RPC).Debug("GPRC call",
-		zap.String("method", info.FullMethod))
-	log.Log(log.RPC).Debug("GPRC request",
-		zap.String("request", fmt.Sprintf("%+v", req)))
-	resp, err := handler(ctx, req)
-	if err != nil {
-		log.Log(log.RPC).Debug("GPRC error", zap.Error(err))
-	} else {
-		log.Log(log.RPC).Debug("GPRC response",
-			zap.String("response", fmt.Sprintf("%+v", resp)))
-	}
-	return resp, err
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // Returns unary interceptor that will be used to intercept the execution of a unary RPC on the gRPC server
 func withServerUnaryInterceptor() grpc.ServerOption {
-	return grpc.UnaryInterceptor(logGRPC)
+	_ = "STUB: not implemented"
+	return *new(grpc.ServerOption)
 }
 
 func (s *nonBlockingGRPCServer) serve(endpoint string, ss si.SchedulerServer) {
-	proto, addr, err := ParseEndpoint(endpoint)
-	if err != nil {
-		log.Log(log.RPC).Fatal("fatal error", zap.Error(err))
-	}
-
-	if proto == "unix" {
-		addr = "/" + addr
-		if err = os.Remove(addr); err != nil && !os.IsNotExist(err) {
-			log.Log(log.RPC).Fatal("failed to remove unix domain socket",
-				zap.String("uds", addr),
-				zap.Error(err))
-		}
-	}
-
-	var listener net.Listener
-	listener, err = net.Listen(proto, addr)
-	if err != nil {
-		log.Log(log.RPC).Fatal("failed to listen to address",
-			zap.Error(err))
-	}
-
-	server := grpc.NewServer(withServerUnaryInterceptor())
-	s.server = server
-
-	if ss != nil {
-		si.RegisterSchedulerServer(server, ss)
-	}
-
-	log.Log(log.RPC).Info("listening for connections",
-		zap.Stringer("address", listener.Addr()))
-
-	if err = server.Serve(listener); err != nil {
-		log.Log(log.RPC).Fatal("failed to serve", zap.Error(err))
-	}
+	_ = "STUB: not implemented"
+	return
 }

@@ -18,8 +18,6 @@
 
 package objects
 
-import "fmt"
-
 type AllocationResultType int
 
 const (
@@ -31,9 +29,7 @@ const (
 	Replaced
 )
 
-func (art AllocationResultType) String() string {
-	return [...]string{"None", "Allocated", "AllocatedReserved", "Reserved", "Unreserved", "Replaced"}[art]
-}
+func (art AllocationResultType) String() string { _ = "STUB: not implemented"; return "" }
 
 type AllocationResult struct {
 	ResultType            AllocationResultType
@@ -43,42 +39,34 @@ type AllocationResult struct {
 	CancelledReservations int
 }
 
-func (ar *AllocationResult) String() string {
-	if ar == nil {
-		return "nil allocation result"
-	}
-	allocationKey := ""
-	if ar.Request != nil {
-		allocationKey = ar.Request.GetAllocationKey()
-	}
-	return fmt.Sprintf("resultType=%s, nodeID=%s, reservedNodeID=%s, allocationKey=%s", ar.ResultType.String(), ar.NodeID, ar.ReservedNodeID, allocationKey)
-}
+func (ar *AllocationResult) String() string { _ = "STUB: not implemented"; return "" }
 
 // newAllocatedAllocationResult creates a new allocation result for a new allocation.
 func newAllocatedAllocationResult(nodeID string, request *Allocation) *AllocationResult {
-	return newAllocationResultInternal(Allocated, nodeID, request)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // newReservedAllocationResult creates a new allocation result for reserving a node.
 func newReservedAllocationResult(nodeID string, request *Allocation) *AllocationResult {
-	return newAllocationResultInternal(Reserved, nodeID, request)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // newUnreservedAllocationResult creates a new allocation result for unreserving a node.
 func newUnreservedAllocationResult(nodeID string, request *Allocation) *AllocationResult {
-	return newAllocationResultInternal(Unreserved, nodeID, request)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // newReplacedAllocationResult create a new allocation result for replaced allocations.
 func newReplacedAllocationResult(nodeID string, request *Allocation) *AllocationResult {
-	return newAllocationResultInternal(Replaced, nodeID, request)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // newAllocationResultInternal creates a new allocation result. It should not be called directly.
 func newAllocationResultInternal(resultType AllocationResultType, nodeID string, request *Allocation) *AllocationResult {
-	return &AllocationResult{
-		ResultType: resultType,
-		Request:    request,
-		NodeID:     nodeID,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }

@@ -19,21 +19,10 @@
 package rmproxy
 
 import (
-	"fmt"
-	"reflect"
-	"strconv"
-
-	"go.uber.org/zap"
-
-	"github.com/apache/yunikorn-core/pkg/common"
 	"github.com/apache/yunikorn-core/pkg/handler"
 	"github.com/apache/yunikorn-core/pkg/locking"
-	"github.com/apache/yunikorn-core/pkg/log"
-	"github.com/apache/yunikorn-core/pkg/metrics"
-	"github.com/apache/yunikorn-core/pkg/plugins"
 	"github.com/apache/yunikorn-core/pkg/rmproxy/rmevent"
 	"github.com/apache/yunikorn-scheduler-interface/lib/go/api"
-	siCommon "github.com/apache/yunikorn-scheduler-interface/lib/go/common"
 	"github.com/apache/yunikorn-scheduler-interface/lib/go/si"
 )
 
@@ -51,294 +40,110 @@ type RMProxy struct {
 }
 
 func (rmp *RMProxy) GetRMEventHandler() handler.EventHandler {
-	return rmp
+	_ = "STUB: not implemented"
+	return *new(handler.EventHandler)
 }
 
-func enqueueAndCheckFull(queue chan interface{}, ev interface{}) {
-	select {
-	case queue <- ev:
-		log.Log(log.RMProxy).Debug("enqueue event",
-			zap.Stringer("eventType", reflect.TypeOf(ev)),
-			zap.Any("event", ev),
-			zap.Int("currentQueueSize", len(queue)))
-	default:
-		log.Log(log.RMProxy).DPanic("failed to enqueue event",
-			zap.Stringer("event", reflect.TypeOf(ev)))
-	}
-}
+func enqueueAndCheckFull(queue chan interface{}, ev interface{}) { _ = "STUB: not implemented"; return }
 
-func (rmp *RMProxy) HandleEvent(ev interface{}) {
-	enqueueAndCheckFull(rmp.pendingRMEvents, ev)
-}
+func (rmp *RMProxy) HandleEvent(ev interface{}) { _ = "STUB: not implemented"; return }
 
 func NewRMProxy(schedulerEventHandler handler.EventHandler) *RMProxy {
-	rm := &RMProxy{
-		rmIDToCallback:        make(map[string]api.ResourceManagerCallback),
-		pendingRMEvents:       make(chan interface{}, 1024*1024),
-		stop:                  make(chan struct{}),
-		schedulerEventHandler: schedulerEventHandler,
-	}
-	return rm
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func (rmp *RMProxy) StartService() {
-	go rmp.handleRMEvents()
-}
+func (rmp *RMProxy) StartService() { _ = "STUB: not implemented"; return }
 
 func (rmp *RMProxy) handleUpdateResponseError(rmID string, err error) {
-	log.Log(log.RMProxy).Error("failed to handle response",
-		zap.String("rmID", rmID),
-		zap.Error(err))
+	_ = "STUB: not implemented"
+	return
 }
 
 func (rmp *RMProxy) processAllocationUpdateEvent(event *rmevent.RMNewAllocationsEvent) {
-	allocationsCount := len(event.Allocations)
-	if allocationsCount != 0 {
-		response := &si.AllocationResponse{
-			New: event.Allocations,
-		}
-		rmp.triggerUpdateAllocation(event.RmID, response)
-		metrics.GetSchedulerMetrics().AddAllocatedContainers(len(event.Allocations))
-	}
-	// Done, notify channel
-	event.Channel <- &rmevent.Result{
-		Succeeded: true,
-		Reason:    "no. of allocations: " + strconv.Itoa(allocationsCount),
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
+// Done, notify channel
+
 func (rmp *RMProxy) processApplicationUpdateEvent(event *rmevent.RMApplicationUpdateEvent) {
-	if len(event.RejectedApplications) == 0 && len(event.AcceptedApplications) == 0 && len(event.UpdatedApplications) == 0 {
-		return
-	}
-	response := &si.ApplicationResponse{
-		Rejected: event.RejectedApplications,
-		Accepted: event.AcceptedApplications,
-		Updated:  event.UpdatedApplications,
-	}
-	if callback := rmp.GetResourceManagerCallback(event.RmID); callback != nil {
-		if err := callback.UpdateApplication(response); err != nil {
-			rmp.handleUpdateResponseError(event.RmID, err)
-		}
-	} else {
-		log.Log(log.RMProxy).DPanic("RM is not registered",
-			zap.String("rmID", event.RmID))
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 func (rmp *RMProxy) processRMReleaseAllocationEvent(event *rmevent.RMReleaseAllocationEvent) {
-	allocationsCount := len(event.ReleasedAllocations)
-	if allocationsCount != 0 {
-		response := &si.AllocationResponse{
-			Released: event.ReleasedAllocations,
-		}
-		rmp.triggerUpdateAllocation(event.RmID, response)
-		metrics.GetSchedulerMetrics().AddReleasedContainers(len(event.ReleasedAllocations))
-	}
-
-	// Done, notify channel
-	event.Channel <- &rmevent.Result{
-		Succeeded: true,
-		Reason:    "no. of allocations: " + strconv.Itoa(allocationsCount),
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
+// Done, notify channel
+
 func (rmp *RMProxy) triggerUpdateAllocation(rmID string, response *si.AllocationResponse) {
-	if callback := rmp.GetResourceManagerCallback(rmID); callback != nil {
-		if err := callback.UpdateAllocation(response); err != nil {
-			rmp.handleUpdateResponseError(rmID, err)
-		}
-	} else {
-		log.Log(log.RMProxy).DPanic("RM is not registered",
-			zap.String("rmID", rmID))
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 func (rmp *RMProxy) processRMRejectedAllocationEvent(event *rmevent.RMRejectedAllocationEvent) {
-	if len(event.RejectedAllocations) == 0 {
-		return
-	}
-	response := &si.AllocationResponse{
-		RejectedAllocations: event.RejectedAllocations,
-	}
-	rmp.triggerUpdateAllocation(event.RmID, response)
-	metrics.GetSchedulerMetrics().AddRejectedContainers(len(event.RejectedAllocations))
+	_ = "STUB: not implemented"
+	return
 }
 
 func (rmp *RMProxy) processRMNodeUpdateEvent(event *rmevent.RMNodeUpdateEvent) {
-	if len(event.RejectedNodes) == 0 && len(event.AcceptedNodes) == 0 {
-		return
-	}
-	response := &si.NodeResponse{
-		Rejected: event.RejectedNodes,
-		Accepted: event.AcceptedNodes,
-	}
-
-	if callback := rmp.GetResourceManagerCallback(event.RmID); callback != nil {
-		if err := callback.UpdateNode(response); err != nil {
-			rmp.handleUpdateResponseError(event.RmID, err)
-		}
-	} else {
-		log.Log(log.RMProxy).DPanic("RM is not registered",
-			zap.String("rmID", event.RmID))
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
-func (rmp *RMProxy) handleRMEvents() {
-	for {
-		select {
-		case ev := <-rmp.pendingRMEvents:
-			switch v := ev.(type) {
-			case *rmevent.RMNewAllocationsEvent:
-				rmp.processAllocationUpdateEvent(v)
-			case *rmevent.RMApplicationUpdateEvent:
-				rmp.processApplicationUpdateEvent(v)
-			case *rmevent.RMReleaseAllocationEvent:
-				rmp.processRMReleaseAllocationEvent(v)
-			case *rmevent.RMRejectedAllocationEvent:
-				rmp.processRMRejectedAllocationEvent(v)
-			case *rmevent.RMNodeUpdateEvent:
-				rmp.processRMNodeUpdateEvent(v)
-			default:
-				panic(fmt.Sprintf("%s is not an acceptable type for RM event.", reflect.TypeOf(v).String()))
-			}
-		case <-rmp.stop:
-			return
-		}
-	}
-}
+func (rmp *RMProxy) handleRMEvents() { _ = "STUB: not implemented"; return }
 
 func (rmp *RMProxy) RegisterResourceManager(request *si.RegisterResourceManagerRequest, callback api.ResourceManagerCallback) (*si.RegisterResourceManagerResponse, error) {
-	rmp.Lock()
-	defer rmp.Unlock()
-	c := make(chan *rmevent.Result)
-
-	// If this is a re-register we need to clean up first
-	if rmp.rmIDToCallback[request.RmID] != nil {
-		go func() {
-			rmp.schedulerEventHandler.HandleEvent(
-				&rmevent.RMPartitionsRemoveEvent{
-					RmID:    request.RmID,
-					Channel: c,
-				})
-		}()
-
-		result := <-c
-		close(c)
-		if !result.Succeeded {
-			return nil, fmt.Errorf("registration of RM failed: %v", result.Reason)
-		}
-	}
-
-	c = make(chan *rmevent.Result)
-
-	// Add new RM.
-	go func() {
-		rmp.schedulerEventHandler.HandleEvent(
-			&rmevent.RMRegistrationEvent{
-				Registration: request,
-				Channel:      c,
-			})
-	}()
-
-	// Wait from channel
-	result := <-c
-	if result.Succeeded {
-		rmp.rmIDToCallback[request.RmID] = callback
-
-		// RM callback can optionally implement one or more scheduler plugin interfaces,
-		// register scheduler plugin if the callback implements any plugin interface
-		plugins.RegisterSchedulerPlugin(callback)
-
-		return &si.RegisterResourceManagerResponse{}, nil
-	}
-	return nil, fmt.Errorf("registration of RM failed: %v", result.Reason)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
-func (rmp *RMProxy) GetResourceManagerCallback(rmID string) api.ResourceManagerCallback {
-	rmp.RLock()
-	defer rmp.RUnlock()
+// If this is a re-register we need to clean up first
 
-	return rmp.rmIDToCallback[rmID]
+// Add new RM.
+
+// Wait from channel
+
+// RM callback can optionally implement one or more scheduler plugin interfaces,
+// register scheduler plugin if the callback implements any plugin interface
+
+func (rmp *RMProxy) GetResourceManagerCallback(rmID string) api.ResourceManagerCallback {
+	_ = "STUB: not implemented"
+	return *new(api.ResourceManagerCallback)
 }
 
 func (rmp *RMProxy) UpdateAllocation(request *si.AllocationRequest) error {
-	if rmp.GetResourceManagerCallback(request.RmID) == nil {
-		return fmt.Errorf("received AllocationRequest, but RmID=\"%s\" not registered", request.RmID)
-	}
-	// Update allocations
-	for _, alloc := range request.Allocations {
-		alloc.PartitionName = common.GetNormalizedPartitionName(alloc.PartitionName, request.RmID)
-	}
-
-	// Update releases
-	if request.Releases != nil {
-		for _, rel := range request.Releases.AllocationsToRelease {
-			rel.PartitionName = common.GetNormalizedPartitionName(rel.PartitionName, request.RmID)
-		}
-	}
-	rmp.schedulerEventHandler.HandleEvent(&rmevent.RMUpdateAllocationEvent{Request: request})
+	_ = "STUB: not implemented"
 	return nil
 }
+
+// Update allocations
+
+// Update releases
 
 func (rmp *RMProxy) UpdateApplication(request *si.ApplicationRequest) error {
-	if rmp.GetResourceManagerCallback(request.RmID) == nil {
-		return fmt.Errorf("received ApplicationRequest, but RmID=\"%s\" not registered", request.RmID)
-	}
-
-	// Update New apps
-	for _, app := range request.New {
-		app.PartitionName = common.GetNormalizedPartitionName(app.PartitionName, request.RmID)
-	}
-
-	// Update Remove apps
-	for _, app := range request.Remove {
-		app.PartitionName = common.GetNormalizedPartitionName(app.PartitionName, request.RmID)
-	}
-
-	rmp.schedulerEventHandler.HandleEvent(&rmevent.RMUpdateApplicationEvent{Request: request})
+	_ = "STUB: not implemented"
 	return nil
 }
 
+// Update New apps
+
+// Update Remove apps
+
 func (rmp *RMProxy) UpdateNode(request *si.NodeRequest) error {
-	if rmp.GetResourceManagerCallback(request.RmID) == nil {
-		return fmt.Errorf("received NodeRequest, but RmID=\"%s\" not registered", request.RmID)
-	}
-
-	for _, node := range request.Nodes {
-		if len(node.GetAttributes()) == 0 {
-			node.Attributes = map[string]string{}
-		}
-		partition := node.Attributes[siCommon.NodePartition]
-		node.Attributes[siCommon.NodePartition] = common.GetNormalizedPartitionName(partition, request.RmID)
-	}
-
-	rmp.schedulerEventHandler.HandleEvent(&rmevent.RMUpdateNodeEvent{Request: request})
+	_ = "STUB: not implemented"
 	return nil
 }
 
 // Triggers scheduler to reload configuration and apply the changes on-the-fly to the scheduler itself.
 func (rmp *RMProxy) UpdateConfiguration(request *si.UpdateConfigurationRequest) error {
-	c := make(chan *rmevent.Result)
-	go func() {
-		rmp.schedulerEventHandler.HandleEvent(&rmevent.RMConfigUpdateEvent{
-			RmID:        request.RmID,
-			PolicyGroup: request.PolicyGroup,
-			Config:      request.Config,
-			ExtraConfig: request.ExtraConfig,
-			Channel:     c,
-		})
-	}()
-
-	// Wait from channel
-	result := <-c
-	if !result.Succeeded {
-		return fmt.Errorf("update of configuration failed: %v", result.Reason)
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
-func (rmp *RMProxy) Stop() {
-	log.Log(log.RMProxy).Info("Stopping RMProxy")
-	close(rmp.stop)
-}
+// Wait from channel
+
+func (rmp *RMProxy) Stop() { _ = "STUB: not implemented"; return }

@@ -20,9 +20,6 @@ package scheduler
 
 import (
 	"time"
-
-	"github.com/apache/yunikorn-core/pkg/log"
-	"github.com/apache/yunikorn-core/pkg/metrics"
 )
 
 type nodesResourceUsageMonitor struct {
@@ -32,43 +29,13 @@ type nodesResourceUsageMonitor struct {
 }
 
 func newNodesResourceUsageMonitor(scheduler *ClusterContext) *nodesResourceUsageMonitor {
-	return &nodesResourceUsageMonitor{
-		done:   make(chan struct{}),
-		ticker: time.NewTicker(1 * time.Second),
-		cc:     scheduler,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func (m *nodesResourceUsageMonitor) start() {
-	log.Log(log.SchedNodesUsage).Info("Starting node resource monitor")
-	go func() {
-		for {
-			select {
-			case <-m.done:
-				m.ticker.Stop()
-				return
-			case <-m.ticker.C:
-				m.runOnce()
-			}
-		}
-	}()
-}
+func (m *nodesResourceUsageMonitor) start() { _ = "STUB: not implemented"; return }
 
-func (m *nodesResourceUsageMonitor) runOnce() {
-	for _, p := range m.cc.GetPartitionMapClone() {
-		usageMap := p.calculateNodesResourceUsage()
-		if len(usageMap) > 0 {
-			for resourceName, usageBuckets := range usageMap {
-				for idx, bucketValue := range usageBuckets {
-					metrics.GetSchedulerMetrics().SetNodeResourceUsage(resourceName, idx, float64(bucketValue))
-				}
-			}
-		}
-	}
-}
+func (m *nodesResourceUsageMonitor) runOnce() { _ = "STUB: not implemented"; return }
 
 // Stop the node usage monitor.
-func (m *nodesResourceUsageMonitor) stop() {
-	log.Log(log.SchedNodesUsage).Info("Stopping node resource usage monitor")
-	close(m.done)
-}
+func (m *nodesResourceUsageMonitor) stop() { _ = "STUB: not implemented"; return }

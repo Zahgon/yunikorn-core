@@ -19,10 +19,6 @@
 package log
 
 import (
-	"fmt"
-	"reflect"
-	"strconv"
-	"strings"
 	"sync"
 	"sync/atomic"
 
@@ -41,10 +37,12 @@ type LoggerHandle struct {
 }
 
 func (h LoggerHandle) String() string {
-	return h.name
+	_ = "STUB: not implemented"
+
+	// Logger constants for configuration
+	return ""
 }
 
-// Logger constants for configuration
 const (
 	nullLogger  = ""
 	defaultLog  = "log.level"
@@ -103,22 +101,13 @@ type loggerConfig struct {
 var currentLoggerConfig = atomic.Pointer[loggerConfig]{}
 
 // Log retrieves a named logger
-func Log(handle *LoggerHandle) *zap.Logger {
-	once.Do(initLogger)
-	conf := currentLoggerConfig.Load()
-	if handle == nil {
-		return conf.loggers[0]
-	}
-	return conf.loggers[handle.id]
-}
+func Log(handle *LoggerHandle) *zap.Logger { _ = "STUB: not implemented"; return nil }
 
 // createLogger creates a new, named logger that has log levels filtered based on the given configuration.
 // levelMap contains a mapping of fully-qualified logger names to log levels
 func createLogger(levelMap map[string]zapcore.Level, name string) *zap.Logger {
-	level := loggerLevel(levelMap, name)
-	return logger.Named(name).WithOptions(zap.WrapCore(func(inner zapcore.Core) zapcore.Core {
-		return filteredCore{inner: inner, level: level}
-	}))
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // loggerLevel computes the log level that should be associated with an arbitrarily named logger.
@@ -135,105 +124,55 @@ func createLogger(levelMap map[string]zapcore.Level, name string) *zap.Logger {
 // "core" to control all the child loggers as well if there is not a more specific override.
 // If no configuration can be found, even for the default empty logger, InfoLevel will be returned.
 func loggerLevel(levelMap map[string]zapcore.Level, name string) zapcore.Level {
-	for ; name != nullLogger; name = parentLogger(name) {
-		if level, ok := levelMap[name]; ok {
-			return level
-		}
-	}
-	if level, ok := levelMap[nullLogger]; ok {
-		return level
-	}
-	return zapcore.InfoLevel
+	_ = "STUB: not implemented"
+	return *new(zapcore.Level)
 }
 
 // parentLogger returns the name of the parent logger or the empty string "" if no parent exists.
 // Loggers are named with periods (.) as separators; i.e. the parent logger of "a.b.c" is "a.b", the parent of
 // "a.b" is "a", and the parent of "a" is "".
-func parentLogger(name string) string {
-	i := strings.LastIndex(name, ".")
-	if i < 0 {
-		// no remaining periods; parent is the null logger
-		return nullLogger
-	}
-	return name[0:i]
-}
+func parentLogger(name string) string { _ = "STUB: not implemented"; return "" }
 
-func initLogger() {
-	if logger = zap.L(); isNopLogger(logger) {
-		// If a global logger is not found, this could be either scheduler-core
-		// is running as a deployment mode, or running with another non-go code
-		// shim. In this case, we need to create our own logger.
-		zapConfigs = createConfig()
-		var err error
-		logger, err = zapConfigs.Build()
-		// this should really not happen so just write to stdout and set a Nop logger
-		if err != nil {
-			fmt.Printf("Logging disabled, logger init failed with error: %v\n", err)
-			logger = zap.NewNop()
-		}
-	}
+// no remaining periods; parent is the null logger
 
-	// initialize sub-loggers
-	initLoggingConfig(nil)
-}
+func initLogger() { _ = "STUB: not implemented"; return }
 
-func InitializeLogger(log *zap.Logger, zapConfig *zap.Config) {
-	once.Do(func() {
-		logger = log
-		zapConfigs = zapConfig
-		initLoggingConfig(nil)
-	})
-}
+// If a global logger is not found, this could be either scheduler-core
+// is running as a deployment mode, or running with another non-go code
+// shim. In this case, we need to create our own logger.
+
+// this should really not happen so just write to stdout and set a Nop logger
+
+// initialize sub-loggers
+
+func InitializeLogger(log *zap.Logger, zapConfig *zap.Config) { _ = "STUB: not implemented"; return }
 
 // Returns true if the logger is a noop.
 // Logger is a noop means the logger has not been initialized yet.
 // This usually means a global logger is not set in the given context,
 // see more at zap.ReplaceGlobals(). If a shim presets a global logger in
 // the context, yunikorn-core can simply reuse it.
-func isNopLogger(logger *zap.Logger) bool {
-	return reflect.DeepEqual(zap.NewNop(), logger)
-}
+func isNopLogger(logger *zap.Logger) bool { _ = "STUB: not implemented"; return false }
 
 // Create a log config to keep full control over
 // LogLevel set to DEBUG, Encodes for console, Writes to stderr,
 // Enables development mode (DPanicLevel),
 // Print stack traces for messages at WarnLevel and above
-func createConfig() *zap.Config {
-	return &zap.Config{
-		Level:       zap.NewAtomicLevelAt(zap.DebugLevel),
-		Development: true,
-		Encoding:    "console",
-		EncoderConfig: zapcore.EncoderConfig{
-			MessageKey:    "message",
-			LevelKey:      "level",
-			TimeKey:       "time",
-			NameKey:       "logger",
-			CallerKey:     "caller",
-			StacktraceKey: "stacktrace",
-			LineEnding:    zapcore.DefaultLineEnding,
-			// note: https://godoc.org/go.uber.org/zap/zapcore#EncoderConfig
-			// only EncodeName is optional all others must be set
-			EncodeLevel:    zapcore.CapitalLevelEncoder,
-			EncodeTime:     zapcore.ISO8601TimeEncoder,
-			EncodeDuration: zapcore.StringDurationEncoder,
-			EncodeCaller:   zapcore.ShortCallerEncoder,
-		},
-		OutputPaths:      []string{"stderr"},
-		ErrorOutputPaths: []string{"stderr"},
-	}
-}
+func createConfig() *zap.Config { _ = "STUB: not implemented"; return nil }
+
+// note: https://godoc.org/go.uber.org/zap/zapcore#EncoderConfig
+// only EncodeName is optional all others must be set
 
 func GetZapConfigs() *zap.Config {
-	return zapConfigs
+	_ = "STUB: not implemented"
+
+	// UpdateLoggingConfig is used to reconfigure logging. This uses config keys of the form log.{logger}.level={level}.
+	// The default level is set by log.level={level}. The {level} value can be either numeric (-1 through 5), or
+	// textual (DEBUG, INFO, WARN, ERROR, DPANIC, PANIC, or ERROR). See zapcore documentation for more details.
+	return nil
 }
 
-// UpdateLoggingConfig is used to reconfigure logging. This uses config keys of the form log.{logger}.level={level}.
-// The default level is set by log.level={level}. The {level} value can be either numeric (-1 through 5), or
-// textual (DEBUG, INFO, WARN, ERROR, DPANIC, PANIC, or ERROR). See zapcore documentation for more details.
-func UpdateLoggingConfig(config map[string]string) {
-	once.Do(initLogger)
-	initLoggingConfig(config)
-}
+func UpdateLoggingConfig(config map[string]string) { _ = "STUB: not implemented"; return }
 
 // initLoggingConfig replaces the existing set of loggers with new ones configured according to the given
 // configuration. All keys of the form "log.{name}.level" will be parsed and a map of logger name -> logger level
@@ -245,83 +184,38 @@ func UpdateLoggingConfig(config map[string]string) {
 // be set to DEBUG level. If both loggers were at INFO level, the root logger would be set to INFO.
 // Each configured logger will filter log messages at its own level by wrapping the underlying zap.Core implementation
 // with one that checks the enabled log level first.
-func initLoggingConfig(config map[string]string) {
-	levelMap := make(map[string]zapcore.Level)
-	levelMap[nullLogger] = zapcore.InfoLevel
-	zapLoggers := make([]*zap.Logger, len(loggers))
+func initLoggingConfig(config map[string]string) { _ = "STUB: not implemented"; return }
 
-	// override default level if found (log.level key)
-	if defaultLevel, ok := config[defaultLog]; ok {
-		if levelRef := parseLevel(defaultLevel); levelRef != nil {
-			levelMap[nullLogger] = *levelRef
-		}
-	}
+// override default level if found (log.level key)
 
-	// parse out log entries and build level map
-	for k, v := range config {
-		// disallow spaces and double periods
-		if strings.Contains(k, "..") || strings.Contains(k, " ") {
-			continue
-		}
-		// ensure config key starts with "log."
-		name, ok := strings.CutPrefix(k, logPrefix)
-		if !ok {
-			continue
-		}
-		// / ensure config key ends with ".level"
-		name, ok = strings.CutSuffix(name, levelSuffix)
-		if !ok {
-			continue
-		}
-		// if level is a valid log level, store it in the level map
-		if levelRef := parseLevel(v); levelRef != nil {
-			levelMap[name] = *levelRef
-		}
-	}
+// parse out log entries and build level map
 
-	// compute the finest log level necessary to allow all loggers to succeed
-	minLevel := zapcore.InvalidLevel - 1
-	for _, v := range levelMap {
-		minLevel = min(v, minLevel)
-	}
+// disallow spaces and double periods
 
-	// create each configured logger and initialize the overall configuration
-	for i := 0; i < len(loggers); i++ {
-		zapLoggers[i] = createLogger(levelMap, loggers[i].name)
-	}
-	newLoggerConfig := loggerConfig{loggers: zapLoggers}
+// ensure config key starts with "log."
 
-	// update the root zap logger level
-	zapConfigs.Level.SetLevel(minLevel)
+// / ensure config key ends with ".level"
 
-	// atomically update the set of loggers
-	currentLoggerConfig.Store(&newLoggerConfig)
-}
+// if level is a valid log level, store it in the level map
+
+// compute the finest log level necessary to allow all loggers to succeed
+
+// create each configured logger and initialize the overall configuration
+
+// update the root zap logger level
+
+// atomically update the set of loggers
 
 // parseLevel parses a textual (or numeric) log level into a zapcore.Level instance. Both numeric (-1 <= level <= 5)
 // and textual (DEBUG, INFO, WARN, ERROR, DPANIC, PANIC, FATAL) are supported.
 func parseLevel(level string) *zapcore.Level {
+	_ = "STUB: not implemented"
 	// parse text
-	zapLevel, err := zapcore.ParseLevel(level)
-	if err == nil {
-		return &zapLevel
-	}
-
-	// parse numeric
-	levelNum, err := strconv.ParseInt(level, 10, 8)
-	if err == nil {
-		// Validate levelNum is within valid zapcore.Level range before conversion
-		switch {
-		case levelNum < int64(zapcore.DebugLevel):
-			zapLevel = zapcore.DebugLevel
-		case levelNum >= int64(zapcore.InvalidLevel):
-			zapLevel = zapcore.InvalidLevel - 1
-		default:
-			zapLevel = zapcore.Level(levelNum)
-		}
-		return &zapLevel
-	}
-
-	// parse failed
 	return nil
 }
+
+// parse numeric
+
+// Validate levelNum is within valid zapcore.Level range before conversion
+
+// parse failed

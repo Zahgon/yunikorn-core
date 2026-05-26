@@ -19,14 +19,7 @@
 package metrics
 
 import (
-	"runtime"
-	"runtime/metrics"
-	"strconv"
-
 	"github.com/prometheus/client_golang/prometheus"
-	"go.uber.org/zap"
-
-	"github.com/apache/yunikorn-core/pkg/log"
 )
 
 const (
@@ -49,15 +42,9 @@ type RuntimeMetrics struct {
 
 // Reset all metrics that implement the Reset functionality.
 // should only be used in tests
-func (a *RuntimeMetrics) Reset() {
-	a.MStatsMetrics.Reset()
-	a.GenericMetrics.Reset()
-}
+func (a *RuntimeMetrics) Reset() { _ = "STUB: not implemented"; return }
 
-func (a *RuntimeMetrics) Collect() {
-	a.MStatsMetrics.Collect()
-	a.GenericMetrics.Collect()
-}
+func (a *RuntimeMetrics) Collect() { _ = "STUB: not implemented"; return }
 
 type MStatsMetrics struct {
 	mstats        *prometheus.GaugeVec
@@ -68,182 +55,32 @@ type MStatsMetrics struct {
 	bySizeMalloc  prometheus.Histogram
 }
 
-func (ms *MStatsMetrics) Collect() {
-	memStats := runtime.MemStats{}
-	runtime.ReadMemStats(&memStats)
-
-	ms.gauge("Alloc").Set(float64(memStats.Alloc))
-	ms.gauge("TotalAlloc").Set(float64(memStats.TotalAlloc))
-	ms.gauge("Sys").Set(float64(memStats.Sys))
-	ms.gauge("Lookups").Set(float64(memStats.Lookups))
-	ms.gauge("Mallocs").Set(float64(memStats.Mallocs))
-	ms.gauge("Frees").Set(float64(memStats.Frees))
-	ms.gauge("HeapAlloc").Set(float64(memStats.HeapAlloc))
-	ms.gauge("HeapSys").Set(float64(memStats.HeapSys))
-	ms.gauge("HeapIdle").Set(float64(memStats.HeapIdle))
-	ms.gauge("HeapInuse").Set(float64(memStats.HeapInuse))
-	ms.gauge("HeapReleased").Set(float64(memStats.HeapReleased))
-	ms.gauge("HeapObjects").Set(float64(memStats.HeapObjects))
-	ms.gauge("StackInuse").Set(float64(memStats.StackInuse))
-	ms.gauge("StackSys").Set(float64(memStats.StackSys))
-	ms.gauge("MSpanInuse").Set(float64(memStats.MSpanInuse))
-	ms.gauge("MSpanSys").Set(float64(memStats.MSpanSys))
-	ms.gauge("MCacheSys").Set(float64(memStats.MCacheSys))
-	ms.gauge("BuckHashSys").Set(float64(memStats.BuckHashSys))
-	ms.gauge("GCSys").Set(float64(memStats.GCSys))
-	ms.gauge("OtherSys").Set(float64(memStats.OtherSys))
-	ms.gauge("NextGC").Set(float64(memStats.NextGC))
-	ms.gauge("LastGC").Set(float64(memStats.LastGC))
-	ms.gauge("PauseTotalNs").Set(float64(memStats.PauseTotalNs))
-	ms.gauge("NumGC").Set(float64(memStats.NumGC))
-	ms.gauge("NumForcedGC").Set(float64(memStats.NumForcedGC))
-	ms.gauge("GCCPUFraction").Set(memStats.GCCPUFraction)
-
-	for i, v := range memStats.PauseNs {
-		ms.pauseNsTimes.WithLabelValues(strconv.Itoa(i)).Set(float64(v))
-	}
-
-	for i, v := range memStats.PauseEnd {
-		ms.pauseEndTimes.WithLabelValues(strconv.Itoa(i)).Set(float64(v))
-	}
-
-	for _, v := range memStats.BySize {
-		ms.bySizeSize.Observe(float64(v.Size))
-		ms.bySizeFree.Observe(float64(v.Frees))
-		ms.bySizeMalloc.Observe(float64(v.Mallocs))
-	}
-}
+func (ms *MStatsMetrics) Collect() { _ = "STUB: not implemented"; return }
 
 func (ms *MStatsMetrics) gauge(name string) prometheus.Gauge {
-	return ms.mstats.WithLabelValues(name)
+	_ = "STUB: not implemented"
+	return *new(prometheus.Gauge)
 }
 
-func (ms *MStatsMetrics) Reset() {
-	ms.mstats.Reset()
-	ms.pauseNsTimes.Reset()
-	ms.pauseEndTimes.Reset()
-}
+func (ms *MStatsMetrics) Reset() { _ = "STUB: not implemented"; return }
 
 type GenericMetrics struct {
 	genericMetrics *prometheus.GaugeVec
 }
 
-func (gm *GenericMetrics) Collect() {
-	descs := metrics.All()
+func (gm *GenericMetrics) Collect() { _ = "STUB: not implemented"; return }
 
-	samples := make([]metrics.Sample, len(descs))
-	for i := range samples {
-		samples[i].Name = descs[i].Name
-	}
+// ignore
 
-	metrics.Read(samples)
+// ignore
 
-	for _, sample := range samples {
-		name, value := sample.Name, sample.Value
+// ignore
 
-		switch value.Kind() {
-		case metrics.KindUint64:
-			gm.gauge(name).Set(float64(value.Uint64()))
-		case metrics.KindFloat64:
-			gm.gauge(name).Set(value.Float64())
-		case metrics.KindFloat64Histogram:
-			// ignore
-		case metrics.KindBad:
-			// ignore
-		default:
-			// ignore
-		}
-	}
-}
-
-func (gm *GenericMetrics) Reset() {
-	gm.genericMetrics.Reset()
-}
+func (gm *GenericMetrics) Reset() { _ = "STUB: not implemented"; return }
 
 func (gm *GenericMetrics) gauge(name string) prometheus.Gauge {
-	formattedName := formatMetricName(name)
-	return gm.genericMetrics.WithLabelValues(formattedName)
+	_ = "STUB: not implemented"
+	return *new(prometheus.Gauge)
 }
 
-func initRuntimeMetrics() *RuntimeMetrics {
-	msm := &MStatsMetrics{
-		mstats: prometheus.NewGaugeVec(
-			prometheus.GaugeOpts{
-				Namespace: Namespace,
-				Subsystem: Runtime,
-				Name:      "go_mem_stats",
-				Help:      "Go MemStats metrics",
-			}, []string{MemStatsLabel}),
-		pauseNsTimes: prometheus.NewGaugeVec(
-			prometheus.GaugeOpts{
-				Namespace: Namespace,
-				Subsystem: Runtime,
-				Name:      "go_pause_ns",
-				Help:      "Go MemStats - PauseNs",
-			}, []string{PauseNsLabel}),
-		pauseEndTimes: prometheus.NewGaugeVec(
-			prometheus.GaugeOpts{
-				Namespace: Namespace,
-				Subsystem: Runtime,
-				Name:      "go_pause_end",
-				Help:      "Go MemStats - PauseEnd",
-			}, []string{PauseEndLabel}),
-		bySizeSize: prometheus.NewHistogram(
-			prometheus.HistogramOpts{
-				Namespace: Namespace,
-				Subsystem: Runtime,
-				Name:      "go_alloc_bysize_maxsize",
-				Help:      "Go MemStats - maximum byte size of this bucket",
-				Buckets:   sizeBuckets,
-			}),
-		bySizeFree: prometheus.NewHistogram(
-			prometheus.HistogramOpts{
-				Namespace: Namespace,
-				Subsystem: Runtime,
-				Name:      "go_alloc_bysize_free",
-				Help:      "Go MemStats - cumulative count of heap objects freed in this size class",
-				Buckets:   sizeBuckets,
-			}),
-		bySizeMalloc: prometheus.NewHistogram(
-			prometheus.HistogramOpts{
-				Namespace: Namespace,
-				Subsystem: Runtime,
-				Name:      "go_alloc_bysize_malloc",
-				Help:      "Go MemStats - cumulative count of heap objects allocated in this size bucket",
-				Buckets:   sizeBuckets,
-			}),
-	}
-
-	gen := &GenericMetrics{
-		genericMetrics: prometheus.NewGaugeVec(
-			prometheus.GaugeOpts{
-				Namespace: Namespace,
-				Subsystem: Runtime,
-				Name:      "go_generic",
-				Help:      "Go Generics metrics",
-			}, []string{GenericLabel}),
-	}
-
-	rtm := &RuntimeMetrics{
-		msm,
-		gen,
-	}
-
-	var metricsList = []prometheus.Collector{
-		msm.mstats,
-		msm.pauseNsTimes,
-		msm.pauseEndTimes,
-		msm.bySizeMalloc,
-		msm.bySizeSize,
-		msm.bySizeFree,
-		gen.genericMetrics,
-	}
-
-	for _, metric := range metricsList {
-		if err := prometheus.Register(metric); err != nil {
-			log.Log(log.Metrics).Warn("failed to register metrics collector", zap.Error(err))
-		}
-	}
-
-	return rtm
-}
+func initRuntimeMetrics() *RuntimeMetrics { _ = "STUB: not implemented"; return nil }

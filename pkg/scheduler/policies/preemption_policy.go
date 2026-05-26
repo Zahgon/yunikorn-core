@@ -18,11 +18,6 @@
 
 package policies
 
-import (
-	"fmt"
-	"strings"
-)
-
 type PreemptionPolicy int
 
 const (
@@ -31,19 +26,9 @@ const (
 	DisabledPreemptionPolicy                         // preemption is disabled
 )
 
-func (p PreemptionPolicy) String() string {
-	return [...]string{"default", "fence", "disabled"}[p]
-}
+func (p PreemptionPolicy) String() string { _ = "STUB: not implemented"; return "" }
 
 func PreemptionPolicyFromString(str string) (PreemptionPolicy, error) {
-	switch strings.ToLower(str) {
-	case DefaultPreemptionPolicy.String(), "":
-		return DefaultPreemptionPolicy, nil
-	case FencePriorityPolicy.String():
-		return FencePreemptionPolicy, nil
-	case DisabledPreemptionPolicy.String():
-		return DisabledPreemptionPolicy, nil
-	default:
-		return DefaultPreemptionPolicy, fmt.Errorf("undefined preemption.policy: %s", str)
-	}
+	_ = "STUB: not implemented"
+	return *new(PreemptionPolicy), nil
 }

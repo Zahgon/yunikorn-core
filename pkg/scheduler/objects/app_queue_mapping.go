@@ -26,26 +26,16 @@ type AppQueueMapping struct {
 	locking.RWMutex
 }
 
-func NewAppQueueMapping() *AppQueueMapping {
-	return &AppQueueMapping{
-		byAppID: make(map[string]*Queue),
-	}
-}
+func NewAppQueueMapping() *AppQueueMapping { _ = "STUB: not implemented"; return nil }
 
 func (aqm *AppQueueMapping) AddAppQueueMapping(appID string, queue *Queue) {
-	aqm.Lock()
-	defer aqm.Unlock()
-	aqm.byAppID[appID] = queue
+	_ = "STUB: not implemented"
+	return
 }
 
 func (aqm *AppQueueMapping) GetQueueByAppId(appID string) *Queue {
-	aqm.RLock()
-	defer aqm.RUnlock()
-	return aqm.byAppID[appID]
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func (aqm *AppQueueMapping) RemoveAppQueueMapping(appID string) {
-	aqm.Lock()
-	defer aqm.Unlock()
-	delete(aqm.byAppID, appID)
-}
+func (aqm *AppQueueMapping) RemoveAppQueueMapping(appID string) { _ = "STUB: not implemented"; return }

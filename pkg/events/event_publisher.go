@@ -20,11 +20,6 @@ package events
 
 import (
 	"time"
-
-	"go.uber.org/zap"
-
-	"github.com/apache/yunikorn-core/pkg/log"
-	"github.com/apache/yunikorn-core/pkg/plugins"
 )
 
 // stores the push event internal
@@ -36,40 +31,10 @@ type EventPublisher struct {
 	stop              chan struct{}
 }
 
-func CreateShimPublisher(store *EventStore) *EventPublisher {
-	publisher := &EventPublisher{
-		store:             store,
-		pushEventInterval: defaultPushEventInterval,
-		stop:              make(chan struct{}),
-	}
-	return publisher
-}
+func CreateShimPublisher(store *EventStore) *EventPublisher { _ = "STUB: not implemented"; return nil }
 
-func (sp *EventPublisher) StartService() {
-	log.Log(log.Events).Info("Starting shim event publisher")
-	go func() {
-		for {
-			select {
-			case <-sp.stop:
-				return
-			case <-time.After(sp.pushEventInterval):
-				messages := sp.store.CollectEvents()
-				if len(messages) > 0 {
-					if eventPlugin := plugins.GetResourceManagerCallbackPlugin(); eventPlugin != nil {
-						log.Log(log.Events).Debug("Sending eventChannel", zap.Int("number of messages", len(messages)))
-						eventPlugin.SendEvent(messages)
-					}
-				}
-			}
-		}
-	}()
-}
+func (sp *EventPublisher) StartService() { _ = "STUB: not implemented"; return }
 
-func (sp *EventPublisher) Stop() {
-	log.Log(log.Events).Info("Stopping shim event publisher")
-	close(sp.stop)
-}
+func (sp *EventPublisher) Stop() { _ = "STUB: not implemented"; return }
 
-func (sp *EventPublisher) getEventStore() *EventStore {
-	return sp.store
-}
+func (sp *EventPublisher) getEventStore() *EventStore { _ = "STUB: not implemented"; return nil }

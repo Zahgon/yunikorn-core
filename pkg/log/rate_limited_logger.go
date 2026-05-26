@@ -32,50 +32,41 @@ type RateLimitedLogger struct {
 
 // NewRateLimitedLogger provides a logger that only logs once within a specified duration.
 func NewRateLimitedLogger(handle *LoggerHandle, every time.Duration) *RateLimitedLogger {
-	return &RateLimitedLogger{
-		logger:  Log(handle),
-		limiter: rate.NewLimiter(rate.Every(every), 1),
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (rl *RateLimitedLogger) Debug(msg string, fields ...zap.Field) {
-	if rl.limiter.Allow() {
-		rl.logger.Debug(msg, fields...)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 func (rl *RateLimitedLogger) Info(msg string, fields ...zap.Field) {
-	if rl.limiter.Allow() {
-		rl.logger.Info(msg, fields...)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 func (rl *RateLimitedLogger) Warn(msg string, fields ...zap.Field) {
-	if rl.limiter.Allow() {
-		rl.logger.Warn(msg, fields...)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 func (rl *RateLimitedLogger) Error(msg string, fields ...zap.Field) {
-	if rl.limiter.Allow() {
-		rl.logger.Error(msg, fields...)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 func (rl *RateLimitedLogger) DPanic(msg string, fields ...zap.Field) {
-	if rl.limiter.Allow() {
-		rl.logger.DPanic(msg, fields...)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 func (rl *RateLimitedLogger) Panic(msg string, fields ...zap.Field) {
-	if rl.limiter.Allow() {
-		rl.logger.Panic(msg, fields...)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 func (rl *RateLimitedLogger) Fatal(msg string, fields ...zap.Field) {
-	if rl.limiter.Allow() {
-		rl.logger.Fatal(msg, fields...)
-	}
+	_ = "STUB: not implemented"
+	return
 }

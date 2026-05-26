@@ -20,22 +20,13 @@ package security
 
 import (
 	"os/user"
-	"time"
 )
 
 // Get the cache and use that to resolve all user requests
-func GetUserGroupCacheOS() *UserGroupCache {
-	return &UserGroupCache{
-		ugs:           map[string]*UserGroup{},
-		interval:      cleanerInterval * time.Second,
-		lookup:        user.Lookup,
-		lookupGroupID: user.LookupGroupId,
-		groupIds:      wrappedGroupIds,
-		stop:          make(chan struct{}),
-	}
-}
+func GetUserGroupCacheOS() *UserGroupCache { _ = "STUB: not implemented"; return nil }
 
 // wrapper function to allow easy testing of the cache
 func wrappedGroupIds(osUser *user.User) ([]string, error) {
-	return osUser.GroupIds()
+	_ = "STUB: not implemented"
+	return nil, nil
 }

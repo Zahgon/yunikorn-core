@@ -19,11 +19,7 @@
 package events
 
 import (
-	"go.uber.org/zap"
-
 	"github.com/apache/yunikorn-core/pkg/locking"
-	"github.com/apache/yunikorn-core/pkg/log"
-	"github.com/apache/yunikorn-core/pkg/metrics"
 	"github.com/apache/yunikorn-scheduler-interface/lib/go/si"
 )
 
@@ -41,55 +37,12 @@ type EventStore struct {
 	locking.RWMutex
 }
 
-func newEventStore(size uint64) *EventStore {
-	return &EventStore{
-		events:   make([]*si.EventRecord, size),
-		size:     size,
-		lastSize: size,
-	}
-}
+func newEventStore(size uint64) *EventStore { _ = "STUB: not implemented"; return nil }
 
-func (es *EventStore) Store(event *si.EventRecord) {
-	es.Lock()
-	defer es.Unlock()
+func (es *EventStore) Store(event *si.EventRecord) { _ = "STUB: not implemented"; return }
 
-	if es.idx == uint64(len(es.events)) {
-		metrics.GetEventMetrics().IncEventsNotStored()
-		return
-	}
-	es.events[es.idx] = event
-	es.idx++
+func (es *EventStore) CollectEvents() []*si.EventRecord { _ = "STUB: not implemented"; return nil }
 
-	metrics.GetEventMetrics().IncEventsStored()
-}
+func (es *EventStore) CountStoredEvents() uint64 { _ = "STUB: not implemented"; return 0 }
 
-func (es *EventStore) CollectEvents() []*si.EventRecord {
-	es.Lock()
-	defer es.Unlock()
-
-	messages := make([]*si.EventRecord, len(es.events[:es.idx]))
-	copy(messages, es.events[:es.idx])
-
-	if es.size != es.lastSize {
-		log.Log(log.Events).Info("Resizing event store", zap.Uint64("last", es.lastSize), zap.Uint64("new", es.size))
-		es.events = make([]*si.EventRecord, es.size)
-	}
-	es.idx = 0
-	es.lastSize = es.size
-
-	metrics.GetEventMetrics().AddEventsCollected(len(messages))
-	return messages
-}
-
-func (es *EventStore) CountStoredEvents() uint64 {
-	es.RLock()
-	defer es.RUnlock()
-
-	return es.idx
-}
-
-func (es *EventStore) SetStoreSize(size uint64) {
-	es.Lock()
-	defer es.Unlock()
-	es.size = size
-}
+func (es *EventStore) SetStoreSize(size uint64) { _ = "STUB: not implemented"; return }

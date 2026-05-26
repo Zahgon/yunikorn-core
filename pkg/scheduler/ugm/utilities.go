@@ -18,19 +18,6 @@
 
 package ugm
 
-import (
-	"strings"
-
-	"github.com/apache/yunikorn-core/pkg/common"
-	"github.com/apache/yunikorn-core/pkg/common/configs"
-)
-
 // getParentPath return the path of the parent queue and an empty string if this queue is
 // the root queue.
-func getParentPath(queuePath string) string {
-	idx := strings.LastIndex(queuePath, configs.DOT)
-	if idx == -1 {
-		return common.Empty
-	}
-	return queuePath[:idx]
-}
+func getParentPath(queuePath string) string { _ = "STUB: not implemented"; return "" }

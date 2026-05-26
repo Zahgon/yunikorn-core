@@ -19,10 +19,8 @@
 package events
 
 import (
-	"github.com/apache/yunikorn-core/pkg/common"
 	"github.com/apache/yunikorn-core/pkg/common/resources"
 	"github.com/apache/yunikorn-core/pkg/events"
-	"github.com/apache/yunikorn-scheduler-interface/lib/go/si"
 )
 
 type QueueEvents struct {
@@ -30,91 +28,43 @@ type QueueEvents struct {
 }
 
 func (q *QueueEvents) SendNewQueueEvent(queuePath string, managed bool) {
-	if !q.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	detail := si.EventRecord_QUEUE_DYNAMIC
-	if managed {
-		detail = si.EventRecord_DETAILS_NONE
-	}
-	event := events.CreateQueueEventRecord(queuePath, common.Empty, common.Empty, si.EventRecord_ADD,
-		detail, nil)
-	q.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (q *QueueEvents) SendNewApplicationEvent(queuePath, appID string) {
-	if !q.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateQueueEventRecord(queuePath, common.Empty, appID, si.EventRecord_ADD,
-		si.EventRecord_QUEUE_APP, nil)
-	q.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (q *QueueEvents) SendRemoveQueueEvent(queuePath string, managed bool) {
-	if !q.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	detail := si.EventRecord_QUEUE_DYNAMIC
-	if managed {
-		detail = si.EventRecord_DETAILS_NONE
-	}
-	event := events.CreateQueueEventRecord(queuePath, common.Empty, common.Empty, si.EventRecord_REMOVE,
-		detail, nil)
-	q.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (q *QueueEvents) SendRemoveApplicationEvent(queuePath, appID string) {
-	if !q.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateQueueEventRecord(queuePath, common.Empty, appID, si.EventRecord_REMOVE,
-		si.EventRecord_QUEUE_APP, nil)
-	q.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (q *QueueEvents) SendMaxResourceChangedEvent(queuePath string, maxResource *resources.Resource) {
-	if !q.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateQueueEventRecord(queuePath, common.Empty, common.Empty, si.EventRecord_SET,
-		si.EventRecord_QUEUE_MAX, maxResource)
-	q.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (q *QueueEvents) SendGuaranteedResourceChangedEvent(queuePath string, guaranteed *resources.Resource) {
-	if !q.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateQueueEventRecord(queuePath, common.Empty, common.Empty, si.EventRecord_SET,
-		si.EventRecord_QUEUE_GUARANTEED, guaranteed)
-	q.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (q *QueueEvents) SendTypeChangedEvent(queuePath string, isLeaf bool) {
-	if !q.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	message := "leaf queue: false"
-	if isLeaf {
-		message = "leaf queue: true"
-	}
-	event := events.CreateQueueEventRecord(queuePath, message, common.Empty, si.EventRecord_SET,
-		si.EventRecord_QUEUE_TYPE, nil)
-	q.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (q *QueueEvents) SendQuotaPreemptionEvent(queuePath string, results string, maxResource *resources.Resource) {
-	if !q.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateQueueEventRecord(queuePath, results, common.Empty, si.EventRecord_SET,
-		si.EventRecord_QUEUE_PREEMPTION, maxResource)
-	q.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
-func NewQueueEvents(evt events.EventSystem) *QueueEvents {
-	return &QueueEvents{
-		eventSystem: evt,
-	}
-}
+func NewQueueEvents(evt events.EventSystem) *QueueEvents { _ = "STUB: not implemented"; return nil }

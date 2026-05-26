@@ -33,7 +33,4 @@ func main() {
 	os.Exit(0)
 }
 
-func handle() {
-	scheduler := &SimpleScheduler{}
-	scheduler.Run(*endpoint)
-}
+func handle() { _ = "STUB: not implemented"; return }

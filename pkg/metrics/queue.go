@@ -20,12 +20,9 @@ package metrics
 
 import (
 	"github.com/prometheus/client_golang/prometheus"
-	dto "github.com/prometheus/client_model/go"
-	"go.uber.org/zap"
 
 	"github.com/apache/yunikorn-core/pkg/common/resources"
 	"github.com/apache/yunikorn-core/pkg/locking"
-	"github.com/apache/yunikorn-core/pkg/log"
 )
 
 const (
@@ -62,271 +59,137 @@ type QueueMetrics struct {
 }
 
 // InitQueueMetrics to initialize queue metrics
-func InitQueueMetrics(name string) *QueueMetrics {
-	q := &QueueMetrics{}
+func InitQueueMetrics(name string) *QueueMetrics { _ = "STUB: not implemented"; return nil }
 
-	replaceStr := formatMetricName(name)
+// Register the metrics
 
-	q.appMetrics = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Namespace:   Namespace,
-			Name:        "queue_app",
-			ConstLabels: prometheus.Labels{"queue": name},
-			Help:        "Queue application metrics. State of the application includes `new`, `accepted`, `rejected`, `running`, `failing`, `failed`, `resuming`, `completing`, `completed`.",
-		}, []string{"state"})
+// registration might be failed if queue name is not valid
+// metrics name must be complied with regex: [a-zA-Z_:][a-zA-Z0-9_:]*,
+// queue name regex: ^[a-zA-Z0-9_-]{1,64}$
 
-	q.containerMetrics = prometheus.NewCounterVec(
-		prometheus.CounterOpts{
-			Namespace: Namespace,
-			Subsystem: replaceStr,
-			Name:      "queue_container",
-			Help:      "Queue container metrics. State of the attempt includes `allocated`, `released`.",
-		}, []string{"state"})
+func (m *QueueMetrics) UnregisterMetrics() { _ = "STUB: not implemented"; return }
 
-	q.resourceMetricsLabel = prometheus.NewGaugeVec(
-		prometheus.GaugeOpts{
-			Namespace:   Namespace,
-			Name:        "queue_resource",
-			ConstLabels: prometheus.Labels{"queue": name},
-			Help:        "Queue resource metrics. State of the resource includes `guaranteed`, `max`, `allocated`, `pending`, `preempting`, `maxRunningApps`.",
-		}, []string{"state", "resource"})
+// Unregister the metrics
 
-	var queueMetricsList = []prometheus.Collector{
-		q.appMetrics,
-		q.containerMetrics,
-		q.resourceMetricsLabel,
-	}
+func (m *QueueMetrics) incQueueApplications(state string) { _ = "STUB: not implemented"; return }
 
-	// Register the metrics
-	for _, metric := range queueMetricsList {
-		// registration might be failed if queue name is not valid
-		// metrics name must be complied with regex: [a-zA-Z_:][a-zA-Z0-9_:]*,
-		// queue name regex: ^[a-zA-Z0-9_-]{1,64}$
-		if err := prometheus.Register(metric); err != nil {
-			log.Log(log.Metrics).Warn("failed to register metrics collector", zap.Error(err))
-		}
-	}
-
-	q.knownResourceTypes = make(map[string]struct{})
-	return q
-}
-
-func (m *QueueMetrics) UnregisterMetrics() {
-	var queueMetricsList = []prometheus.Collector{
-		m.appMetrics,
-		m.containerMetrics,
-		m.resourceMetricsLabel,
-	}
-
-	// Unregister the metrics
-	for _, metric := range queueMetricsList {
-		prometheus.Unregister(metric)
-	}
-}
-
-func (m *QueueMetrics) incQueueApplications(state string) {
-	m.appMetrics.WithLabelValues(state).Inc()
-}
-
-func (m *QueueMetrics) decQueueApplications(state string) {
-	m.appMetrics.WithLabelValues(state).Dec()
-}
+func (m *QueueMetrics) decQueueApplications(state string) { _ = "STUB: not implemented"; return }
 
 func (m *QueueMetrics) setQueueResource(state string, resourceName string, value float64) {
-	m.resourceMetricsLabel.WithLabelValues(state, resourceName).Set(value)
+	_ = "STUB: not implemented"
+	return
 }
 
-func (m *QueueMetrics) Reset() {
-	m.lock.Lock()
-	defer m.lock.Unlock()
-	m.appMetrics.Reset()
-	m.resourceMetricsLabel.Reset()
-	m.knownResourceTypes = make(map[string]struct{})
-}
+func (m *QueueMetrics) Reset() { _ = "STUB: not implemented"; return }
 
-func (m *QueueMetrics) IncQueueApplicationsRunning() {
-	m.incQueueApplications(AppRunning)
-}
+func (m *QueueMetrics) IncQueueApplicationsRunning() { _ = "STUB: not implemented"; return }
 
-func (m *QueueMetrics) DecQueueApplicationsRunning() {
-	m.decQueueApplications(AppRunning)
-}
+func (m *QueueMetrics) DecQueueApplicationsRunning() { _ = "STUB: not implemented"; return }
 
 func (m *QueueMetrics) GetQueueApplicationsRunning() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.appMetrics.WithLabelValues(AppRunning).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Gauge.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *QueueMetrics) IncQueueApplicationsNew() {
-	m.incQueueApplications(AppNew)
-}
+func (m *QueueMetrics) IncQueueApplicationsNew() { _ = "STUB: not implemented"; return }
 
-func (m *QueueMetrics) DecQueueApplicationsNew() {
-	m.decQueueApplications(AppNew)
-}
+func (m *QueueMetrics) DecQueueApplicationsNew() { _ = "STUB: not implemented"; return }
 
 func (m *QueueMetrics) GetQueueApplicationsNew() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.appMetrics.WithLabelValues(AppNew).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Gauge.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *QueueMetrics) IncQueueApplicationsAccepted() {
-	m.incQueueApplications(AppAccepted)
-}
+func (m *QueueMetrics) IncQueueApplicationsAccepted() { _ = "STUB: not implemented"; return }
 
-func (m *QueueMetrics) DecQueueApplicationsAccepted() {
-	m.decQueueApplications(AppAccepted)
-}
+func (m *QueueMetrics) DecQueueApplicationsAccepted() { _ = "STUB: not implemented"; return }
 
 func (m *QueueMetrics) GetQueueApplicationsAccepted() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.appMetrics.WithLabelValues(AppAccepted).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Gauge.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *QueueMetrics) IncQueueApplicationsRejected() {
-	m.incQueueApplications(AppRejected)
-}
+func (m *QueueMetrics) IncQueueApplicationsRejected() { _ = "STUB: not implemented"; return }
 
 func (m *QueueMetrics) GetQueueApplicationsRejected() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.appMetrics.WithLabelValues(AppRejected).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Gauge.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *QueueMetrics) IncQueueApplicationsResuming() {
-	m.incQueueApplications(AppResuming)
-}
+func (m *QueueMetrics) IncQueueApplicationsResuming() { _ = "STUB: not implemented"; return }
 
-func (m *QueueMetrics) DecQueueApplicationsResuming() {
-	m.decQueueApplications(AppResuming)
-}
+func (m *QueueMetrics) DecQueueApplicationsResuming() { _ = "STUB: not implemented"; return }
 
 func (m *QueueMetrics) GetQueueApplicationsResuming() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.appMetrics.WithLabelValues(AppResuming).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Gauge.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *QueueMetrics) IncQueueApplicationsFailing() {
-	m.incQueueApplications(AppFailing)
-}
+func (m *QueueMetrics) IncQueueApplicationsFailing() { _ = "STUB: not implemented"; return }
 
-func (m *QueueMetrics) DecQueueApplicationsFailing() {
-	m.decQueueApplications(AppFailing)
-}
+func (m *QueueMetrics) DecQueueApplicationsFailing() { _ = "STUB: not implemented"; return }
 
 func (m *QueueMetrics) GetQueueApplicationsFailing() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.appMetrics.WithLabelValues(AppFailing).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Gauge.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *QueueMetrics) IncQueueApplicationsFailed() {
-	m.incQueueApplications(AppFailed)
-}
+func (m *QueueMetrics) IncQueueApplicationsFailed() { _ = "STUB: not implemented"; return }
 
 func (m *QueueMetrics) GetQueueApplicationsFailed() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.appMetrics.WithLabelValues(AppFailed).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Gauge.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *QueueMetrics) IncQueueApplicationsCompleting() {
-	m.incQueueApplications(AppCompleting)
-}
+func (m *QueueMetrics) IncQueueApplicationsCompleting() { _ = "STUB: not implemented"; return }
 
-func (m *QueueMetrics) DecQueueApplicationsCompleting() {
-	m.decQueueApplications(AppCompleting)
-}
+func (m *QueueMetrics) DecQueueApplicationsCompleting() { _ = "STUB: not implemented"; return }
 
 func (m *QueueMetrics) GetQueueApplicationsCompleting() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.appMetrics.WithLabelValues(AppCompleting).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Gauge.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *QueueMetrics) IncQueueApplicationsCompleted() {
-	m.incQueueApplications(AppCompleted)
-}
+func (m *QueueMetrics) IncQueueApplicationsCompleted() { _ = "STUB: not implemented"; return }
 
 func (m *QueueMetrics) GetQueueApplicationsCompleted() (int, error) {
-	metricDto := &dto.Metric{}
-	err := m.appMetrics.WithLabelValues(AppCompleted).Write(metricDto)
-	if err == nil {
-		return int(*metricDto.Gauge.Value), nil
-	}
-	return -1, err
+	_ = "STUB: not implemented"
+	return 0, nil
 }
 
-func (m *QueueMetrics) IncAllocatedContainer() {
-	m.containerMetrics.WithLabelValues(ContainerAllocated).Inc()
-}
+func (m *QueueMetrics) IncAllocatedContainer() { _ = "STUB: not implemented"; return }
 
-func (m *QueueMetrics) IncReleasedContainer() {
-	m.containerMetrics.WithLabelValues(ContainerReleased).Inc()
-}
+func (m *QueueMetrics) IncReleasedContainer() { _ = "STUB: not implemented"; return }
 
-func (m *QueueMetrics) AddReleasedContainers(value int) {
-	m.containerMetrics.WithLabelValues(ContainerReleased).Add(float64(value))
-}
+func (m *QueueMetrics) AddReleasedContainers(value int) { _ = "STUB: not implemented"; return }
 
 func (m *QueueMetrics) UpdateQueueResourceMetrics(state string, newResources map[string]resources.Quantity) {
-	m.lock.Lock()
-	defer m.lock.Unlock()
-	// Iterate over new resource types and set their values
-	for resourceName, value := range newResources {
-		m.setQueueResource(state, resourceName, float64(value))
-		// Add new resources to the known list
-		m.knownResourceTypes[resourceName] = struct{}{}
-	}
-
-	// Emit old resource types that are missing in the new collection with zero
-	for resourceName := range m.knownResourceTypes {
-		if _, exists := newResources[resourceName]; !exists {
-			m.setQueueResource(state, resourceName, float64(0))
-		}
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
+// Iterate over new resource types and set their values
+
+// Add new resources to the known list
+
+// Emit old resource types that are missing in the new collection with zero
+
 func (m *QueueMetrics) SetQueueAllocatedResourceMetrics(resourceName string, value float64) {
-	m.setQueueResource(ContainerAllocated, resourceName, value)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (m *QueueMetrics) SetQueuePendingResourceMetrics(resourceName string, value float64) {
-	m.setQueueResource(QueuePending, resourceName, value)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (m *QueueMetrics) SetQueuePreemptingResourceMetrics(resourceName string, value float64) {
-	m.setQueueResource(QueuePreempting, resourceName, value)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (m *QueueMetrics) SetQueueMaxRunningAppsMetrics(value uint64) {
-	m.setQueueResource(QueueMaxRunningApps, "apps", float64(value))
+	_ = "STUB: not implemented"
+	return
 }

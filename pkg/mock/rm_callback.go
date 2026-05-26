@@ -25,38 +25,45 @@ import (
 type ResourceManagerCallback struct{}
 
 func (f *ResourceManagerCallback) UpdateApplication(_ *si.ApplicationResponse) error {
+	_ = "STUB: not implemented"
 	return nil
 }
 
 func (f *ResourceManagerCallback) UpdateAllocation(_ *si.AllocationResponse) error {
+	_ = "STUB: not implemented"
 	return nil
 }
 
 func (f *ResourceManagerCallback) UpdateNode(_ *si.NodeResponse) error {
+	_ = "STUB: not implemented"
 	return nil
 }
 
 func (f *ResourceManagerCallback) Predicates(_ *si.PredicatesArgs) error {
+	_ = "STUB: not implemented"
 	// do nothing
 	return nil
 }
 
 func (f *ResourceManagerCallback) PreemptionPredicates(args *si.PreemptionPredicatesArgs) *si.PreemptionPredicatesResponse {
+	_ = "STUB: not implemented"
 	// simulate "ideal" preemption check
-	return &si.PreemptionPredicatesResponse{
-		Success: true,
-		Index:   args.StartIndex,
-	}
+	return nil
 }
 
 func (f *ResourceManagerCallback) SendEvent(_ []*si.EventRecord) {
+	_ = "STUB: not implemented"
 	// do nothing
+	return
 }
 
 func (f *ResourceManagerCallback) GetStateDump() (string, error) {
-	return "{}", nil
+	_ = "STUB: not implemented"
+	return "", nil
 }
 
 func (f *ResourceManagerCallback) UpdateContainerSchedulingState(_ *si.UpdateContainerSchedulingStateRequest) {
+	_ = "STUB: not implemented"
 	// do nothing
+	return
 }

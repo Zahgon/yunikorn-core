@@ -27,28 +27,21 @@ type filteredCore struct {
 
 var _ zapcore.Core = filteredCore{}
 
-func (f filteredCore) Enabled(level zapcore.Level) bool {
-	if level < f.level {
-		return false
-	}
-	return f.inner.Enabled(level)
-}
+func (f filteredCore) Enabled(level zapcore.Level) bool { _ = "STUB: not implemented"; return false }
 
 func (f filteredCore) With(fields []zapcore.Field) zapcore.Core {
-	return f.inner.With(fields)
+	_ = "STUB: not implemented"
+	return *new(zapcore.Core)
 }
 
 func (f filteredCore) Check(entry zapcore.Entry, ce *zapcore.CheckedEntry) *zapcore.CheckedEntry {
-	if entry.Level < f.level {
-		return ce
-	}
-	return f.inner.Check(entry, ce)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (f filteredCore) Write(entry zapcore.Entry, fields []zapcore.Field) error {
-	return f.inner.Write(entry, fields)
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func (f filteredCore) Sync() error {
-	return f.inner.Sync()
-}
+func (f filteredCore) Sync() error { _ = "STUB: not implemented"; return nil }

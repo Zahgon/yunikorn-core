@@ -19,7 +19,6 @@
 package plugins
 
 import (
-	"github.com/apache/yunikorn-core/pkg/log"
 	"github.com/apache/yunikorn-scheduler-interface/lib/go/api"
 )
 
@@ -31,38 +30,20 @@ func init() {
 
 // RegisterSchedulerPlugin registers the plugin based on the interfaces(s) it implements.
 // The known interfaces are defined in yunikorn-scheduler-interface/lib/go/api
-func RegisterSchedulerPlugin(plugin interface{}) {
-	plugins.Lock()
-	defer plugins.Unlock()
-	if rmc, ok := plugin.(api.ResourceManagerCallback); ok {
-		log.Log(log.RMProxy).Info("register scheduler plugin: ResourceManagerCallback")
-		plugins.ResourceManagerCallbackPlugin = rmc
-	}
-	if sdp, ok := plugin.(api.StateDumpPlugin); ok {
-		log.Log(log.RMProxy).Info("register scheduler plugin: StateDumpPlugin")
-		plugins.StateDumpPlugin = sdp
-	}
-}
+func RegisterSchedulerPlugin(plugin interface{}) { _ = "STUB: not implemented"; return }
 
 // UnregisterSchedulerPlugins removes all earlier set plugins
 // visible for testing only
-func UnregisterSchedulerPlugins() {
-	plugins.Lock()
-	defer plugins.Unlock()
-	plugins.ResourceManagerCallbackPlugin = nil
-	plugins.StateDumpPlugin = nil
-}
+func UnregisterSchedulerPlugins() { _ = "STUB: not implemented"; return }
 
 // GetResourceManagerCallbackPlugin returns the registered callback plugin or nil if none was registered.
 func GetResourceManagerCallbackPlugin() api.ResourceManagerCallback {
-	plugins.RLock()
-	defer plugins.RUnlock()
-	return plugins.ResourceManagerCallbackPlugin
+	_ = "STUB: not implemented"
+	return *new(api.ResourceManagerCallback)
 }
 
 // GetStateDumpPlugin returns the registered state dump plugin or nil if none was registered.
 func GetStateDumpPlugin() api.StateDumpPlugin {
-	plugins.RLock()
-	defer plugins.RUnlock()
-	return plugins.StateDumpPlugin
+	_ = "STUB: not implemented"
+	return *new(api.StateDumpPlugin)
 }

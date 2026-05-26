@@ -18,48 +18,18 @@
 
 package objects
 
-import "sort"
-
 // Storing allocation asks in a sorted slice.
 //
 // In the overwhelming majority of the cases, new asks are added to the end of the list. Therefore we don't need to
 // use advanced data structures to maintain the sorted invariant of the slice.
 type sortedRequests []*Allocation
 
-func (s *sortedRequests) insert(ask *Allocation) {
-	size := len(*s)
+func (s *sortedRequests) insert(ask *Allocation) { _ = "STUB: not implemented"; return }
 
-	if size > 0 && ask.LessThan((*s)[size-1]) {
-		// fast path, insert at the end (most likely)
-		s.insertAt(size, ask)
-		return
-	}
+// fast path, insert at the end (most likely)
 
-	idx := sort.Search(size, func(i int) bool {
-		return (*s)[i].LessThan(ask)
-	})
-	s.insertAt(idx, ask)
-}
+func (s *sortedRequests) insertAt(index int, ask *Allocation) { _ = "STUB: not implemented"; return }
 
-func (s *sortedRequests) insertAt(index int, ask *Allocation) {
-	*s = append(*s, nil)
-	if index < len(*s) {
-		copy((*s)[index+1:], (*s)[index:])
-	}
-	(*s)[index] = ask
-}
+func (s *sortedRequests) remove(ask *Allocation) { _ = "STUB: not implemented"; return }
 
-func (s *sortedRequests) remove(ask *Allocation) {
-	for i, a := range *s {
-		if a.allocationKey == ask.allocationKey {
-			s.removeAt(i)
-			return
-		}
-	}
-}
-
-func (s *sortedRequests) removeAt(index int) {
-	copy((*s)[index:], (*s)[index+1:])
-	(*s)[len(*s)-1] = nil
-	*s = (*s)[:len(*s)-1]
-}
+func (s *sortedRequests) removeAt(index int) { _ = "STUB: not implemented"; return }

@@ -18,11 +18,6 @@
 
 package policies
 
-import (
-	"fmt"
-	"strings"
-)
-
 type PriorityPolicy int
 
 const (
@@ -30,17 +25,9 @@ const (
 	FencePriorityPolicy                         // priority is not considered outside queue subtree
 )
 
-func (p PriorityPolicy) String() string {
-	return [...]string{"default", "fence"}[p]
-}
+func (p PriorityPolicy) String() string { _ = "STUB: not implemented"; return "" }
 
 func PriorityPolicyFromString(str string) (PriorityPolicy, error) {
-	switch strings.ToLower(str) {
-	case DefaultPriorityPolicy.String(), "":
-		return DefaultPriorityPolicy, nil
-	case FencePriorityPolicy.String():
-		return FencePriorityPolicy, nil
-	default:
-		return DefaultPriorityPolicy, fmt.Errorf("undefined priority.policy: %s", str)
-	}
+	_ = "STUB: not implemented"
+	return *new(PriorityPolicy), nil
 }

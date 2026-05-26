@@ -19,18 +19,13 @@
 package security
 
 import (
-	"fmt"
 	"os/user"
 	"sync"
 	"sync/atomic"
 	"time"
 
-	"go.uber.org/zap"
-
-	"github.com/apache/yunikorn-core/pkg/common"
 	"github.com/apache/yunikorn-core/pkg/common/configs"
 	"github.com/apache/yunikorn-core/pkg/locking"
-	"github.com/apache/yunikorn-core/pkg/log"
 	"github.com/apache/yunikorn-scheduler-interface/lib/go/si"
 )
 
@@ -79,208 +74,86 @@ const (
 // * Test resolver: fake resolution for testing
 // * Ldap resolver: uses the LDAP protocol to resolve user and group memberships
 func GetUserGroupCache(ugr configs.UserGroupResolver, ldapConfigReader ConfigReader, ldapAccess LdapAccess) *UserGroupCache {
-	resolver := ugr.Type
-	once.Do(func() {
-		switch resolver {
-		case Test:
-			log.Log(log.Security).Info("creating test user group resolver")
-			instance = GetUserGroupCacheTest()
-		case Os:
-			log.Log(log.Security).Info("creating OS user group resolver")
-			instance = GetUserGroupCacheOS()
-		case Ldap:
-			log.Log(log.Security).Info("creating LDAP user group resolver")
-			instance = GetUserGroupCacheLdap(ldapConfigReader, ldapAccess)
-		default:
-			log.Log(log.Security).Info("creating UserGroupCache without resolver")
-			instance = GetUserGroupNoResolve()
-		}
-		instance.ugs = make(map[string]*UserGroup)
-		log.Log(log.Security).Info("starting UserGroupCache cleaner",
-			zap.Stringer("cleanerInterval", instance.interval))
-		go instance.run()
-		stopped.Store(false)
-	})
-	return instance
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // Run the cleanup in a separate routine
-func (c *UserGroupCache) run() {
-	log.Log(log.Security).Info("Starting user/group cache cleaner")
-	for {
-		select {
-		case <-c.stop:
-			return
-		case <-time.After(c.interval):
-			runStart := time.Now()
-			c.cleanUpCache()
-			log.Log(log.Security).Debug("time consumed cleaning the UserGroupCache",
-				zap.Stringer("duration", time.Since(runStart)))
-		}
-	}
-}
+func (c *UserGroupCache) run() { _ = "STUB: not implemented"; return }
 
 // Do the real work for the cache cleanup
-func (c *UserGroupCache) cleanUpCache() {
-	oldest := time.Now().Unix() - poscache
-	oldestFailed := time.Now().Unix() - negcache
-	// clean up the cache so we do not grow out of bounds
-	instance.lock.Lock()
-	defer instance.lock.Unlock()
-	// walk over the entries in the map and delete the expired ones, cleanup based on the resolved time.
-	// Negative cached entries will expire quicker
-	for key, val := range c.ugs {
-		if val.resolved < oldest || (val.failed && val.resolved < oldestFailed) {
-			delete(c.ugs, key)
-		}
-	}
-}
+func (c *UserGroupCache) cleanUpCache() { _ = "STUB: not implemented"; return }
+
+// clean up the cache so we do not grow out of bounds
+
+// walk over the entries in the map and delete the expired ones, cleanup based on the resolved time.
+// Negative cached entries will expire quicker
 
 // reset the cached content, test use only
-func (c *UserGroupCache) resetCache() {
-	log.Log(log.Security).Debug("UserGroupCache reset")
-	instance.lock.Lock()
-	defer instance.lock.Unlock()
-	c.ugs = make(map[string]*UserGroup)
-}
+func (c *UserGroupCache) resetCache() { _ = "STUB: not implemented"; return }
 
 func (c *UserGroupCache) ConvertUGI(ugi *si.UserGroupInformation, force bool) (UserGroup, error) {
+	_ = "STUB: not implemented"
 	// check if we have a user to convert
-	if ugi == nil || ugi.User == "" {
-		if force {
-			// app creation is forced, so we need to synthesize a user / group
-			ugi.User = common.AnonymousUser
-			ugi.Groups = []string{common.AnonymousGroup}
-		} else {
-			return UserGroup{}, fmt.Errorf("empty user cannot resolve")
-		}
-	}
-	// try to resolve the user if group info is empty otherwise we just convert
-	if len(ugi.Groups) == 0 {
-		ug, err := c.GetUserGroup(ugi.User)
-		if force && (err != nil || ug.failed) {
-			ugi.Groups = []string{common.AnonymousGroup}
-		} else {
-			return ug, err
-		}
-	}
-
-	if !configs.UserRegExp.MatchString(ugi.User) {
-		return UserGroup{}, fmt.Errorf("invalid username, it contains invalid characters")
-	}
-
-	// If groups are already present we should just convert
-	newUG := UserGroup{User: ugi.User}
-	newUG.Groups = append(newUG.Groups, ugi.Groups...)
-	newUG.resolved = time.Now().Unix()
-	c.lock.Lock()
-	defer c.lock.Unlock()
-	c.ugs[ugi.User] = &newUG
-	return newUG, nil
+	return *new(UserGroup), nil
 }
+
+// app creation is forced, so we need to synthesize a user / group
+
+// try to resolve the user if group info is empty otherwise we just convert
+
+// If groups are already present we should just convert
 
 // Get the user group information. An error will still return a UserGroup.
 // The Failed flag in the object will be set to true for any failures.
 // The information is cached, negatively and positively.
 func (c *UserGroupCache) GetUserGroup(userName string) (UserGroup, error) {
+	_ = "STUB: not implemented"
 	// check if we have a user to resolve
-	if userName == "" {
-		return UserGroup{}, fmt.Errorf("empty user cannot resolve")
-	}
-	// look in the cache before resolving
-	c.lock.RLock()
-	ug, ok := c.ugs[userName]
-	c.lock.RUnlock()
-	// return if valid positive cache hit (not failed and not expired)
-	if ok && !ug.failed && (time.Now().Unix()-ug.resolved) < poscache {
-		return *ug, nil
-	}
-	// create a fresh entry for re-resolution unless we have a fresh negative cache hit
-	if ug == nil || !ug.failed {
-		ug = &UserGroup{
-			User: userName,
-		}
-	}
-	// if we failed before we could get an object back, return the existing one with an error
-	if ug.failed {
-		return *ug, fmt.Errorf("user resolution failed, cached data returned: %v", time.Unix(ug.resolved, 0))
-	}
-	// resolve if we do not have it in the cache
-	// find the user first, then resolve the groups
-	osUser, err := c.lookup(userName)
-	if err != nil {
-		log.Log(log.Security).Error("Error resolving user: does not exist",
-			zap.String("userName", userName),
-			zap.Error(err))
-		ug.failed = true
-	}
-	// skip group resolution if we did not find the user
-	if osUser != nil {
-		// groups are updated in the object directly
-		err = ug.resolveGroups(osUser, c)
-		// log a failure and continue
-		if err != nil {
-			log.Log(log.Security).Error("Error resolving groups for user",
-				zap.String("userName", userName),
-				zap.Error(err))
-			ug.failed = true
-		}
-	}
-	// all resolved (or not) but use this time stamp
-	ug.resolved = time.Now().Unix()
-
-	// add it to the cache, even if we fail negative cache is also good to know
-	c.lock.Lock()
-	defer c.lock.Unlock()
-	c.ugs[userName] = ug
-	return *ug, err
+	return *new(UserGroup), nil
 }
+
+// look in the cache before resolving
+
+// return if valid positive cache hit (not failed and not expired)
+
+// create a fresh entry for re-resolution unless we have a fresh negative cache hit
+
+// if we failed before we could get an object back, return the existing one with an error
+
+// resolve if we do not have it in the cache
+// find the user first, then resolve the groups
+
+// skip group resolution if we did not find the user
+
+// groups are updated in the object directly
+
+// log a failure and continue
+
+// all resolved (or not) but use this time stamp
+
+// add it to the cache, even if we fail negative cache is also good to know
 
 func (c *UserGroupCache) Stop() {
+	_ = "STUB: not implemented"
 	// make sure that in case of multiple partitions, we call Stop() only once (the instance is shared)
 	// see ClusterContext.Stop()
-	if !stopped.Load() {
-		log.Log(log.Security).Info("Stopping UserGroupCache background cleanup")
-		close(c.stop)
-		// Clear the cache before resetting the instance
-		c.lock.Lock()
-		c.ugs = make(map[string]*UserGroup)
-		c.lock.Unlock()
-		once = &sync.Once{} // re-init so that GetUserGroupCache() can create a new instance again
-		instance = nil
-		stopped.Store(true)
-		return
-	}
-	log.Log(log.Security).Info("UserGroupCache already stopped")
+	return
 }
+
+// Clear the cache before resetting the instance
+
+// re-init so that GetUserGroupCache() can create a new instance again
 
 // Resolve the groups for the user if the user exists
 func (ug *UserGroup) resolveGroups(osUser *user.User, c *UserGroupCache) error {
+	_ = "STUB: not implemented"
 	// resolve the primary group and add it first
-	groupName, err := c.lookupGroupID(osUser.Gid)
-	if err != nil {
-		ug.Groups = append(ug.Groups, osUser.Gid)
-	} else {
-		ug.Groups = append(ug.Groups, groupName.Name)
-	}
-	var gids []string
-	// resolve the group IDs for the user
-	gids, err = c.groupIds(osUser)
-	if err != nil {
-		return err
-	}
-	// we have a list hide the failure to resolve some of the groups and just add them as IDs
-	for _, gid := range gids {
-		// skip the primary group if it is in the list
-		if gid == osUser.Gid {
-			continue
-		}
-		groupName, err = c.lookupGroupID(gid)
-		if err != nil {
-			ug.Groups = append(ug.Groups, gid)
-		} else {
-			ug.Groups = append(ug.Groups, groupName.Name)
-		}
-	}
 	return nil
 }
+
+// resolve the group IDs for the user
+
+// we have a list hide the failure to resolve some of the groups and just add them as IDs
+
+// skip the primary group if it is in the list

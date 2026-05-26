@@ -19,10 +19,8 @@
 package ugm
 
 import (
-	"github.com/apache/yunikorn-core/pkg/common"
 	"github.com/apache/yunikorn-core/pkg/common/resources"
 	"github.com/apache/yunikorn-core/pkg/events"
-	"github.com/apache/yunikorn-scheduler-interface/lib/go/si"
 )
 
 type ugmEvents struct {
@@ -30,87 +28,53 @@ type ugmEvents struct {
 }
 
 func (evt *ugmEvents) sendIncResourceUsageForUser(user, queuePath string, allocated *resources.Resource) {
-	if !evt.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateUserGroupEventRecord(user, common.Empty, queuePath, si.EventRecord_ADD, si.EventRecord_UG_USER_RESOURCE, allocated)
-	evt.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (evt *ugmEvents) sendIncResourceUsageForGroup(group, queuePath string, allocated *resources.Resource) {
-	if !evt.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateUserGroupEventRecord(group, common.Empty, queuePath, si.EventRecord_ADD, si.EventRecord_UG_GROUP_RESOURCE, allocated)
-	evt.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (evt *ugmEvents) sendDecResourceUsageForUser(user, queuePath string, allocated *resources.Resource) {
-	if !evt.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateUserGroupEventRecord(user, common.Empty, queuePath, si.EventRecord_REMOVE, si.EventRecord_UG_USER_RESOURCE, allocated)
-	evt.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (evt *ugmEvents) sendDecResourceUsageForGroup(group, queuePath string, allocated *resources.Resource) {
-	if !evt.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateUserGroupEventRecord(group, common.Empty, queuePath, si.EventRecord_REMOVE, si.EventRecord_UG_GROUP_RESOURCE, allocated)
-	evt.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (evt *ugmEvents) sendAppGroupLinked(group, applicationID string) {
-	if !evt.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateUserGroupEventRecord(group, common.Empty, applicationID, si.EventRecord_SET, si.EventRecord_UG_APP_LINK, nil)
-	evt.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (evt *ugmEvents) sendAppGroupUnlinked(group, applicationID string) {
-	if !evt.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateUserGroupEventRecord(group, common.Empty, applicationID, si.EventRecord_REMOVE, si.EventRecord_UG_APP_LINK, nil)
-	evt.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (evt *ugmEvents) sendLimitSetForUser(user, queuePath string) {
-	if !evt.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateUserGroupEventRecord(user, common.Empty, queuePath, si.EventRecord_SET, si.EventRecord_UG_USER_LIMIT, nil)
-	evt.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (evt *ugmEvents) sendLimitSetForGroup(group, queuePath string) {
-	if !evt.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateUserGroupEventRecord(group, common.Empty, queuePath, si.EventRecord_SET, si.EventRecord_UG_GROUP_LIMIT, nil)
-	evt.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (evt *ugmEvents) sendLimitRemoveForUser(user, queuePath string) {
-	if !evt.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateUserGroupEventRecord(user, common.Empty, queuePath, si.EventRecord_REMOVE, si.EventRecord_UG_USER_LIMIT, nil)
-	evt.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (evt *ugmEvents) sendLimitRemoveForGroup(group, queuePath string) {
-	if !evt.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateUserGroupEventRecord(group, common.Empty, queuePath, si.EventRecord_REMOVE, si.EventRecord_UG_GROUP_LIMIT, nil)
-	evt.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
-func newUGMEvents(evt events.EventSystem) *ugmEvents {
-	return &ugmEvents{
-		eventSystem: evt,
-	}
-}
+func newUGMEvents(evt events.EventSystem) *ugmEvents { _ = "STUB: not implemented"; return nil }

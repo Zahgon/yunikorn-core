@@ -30,18 +30,14 @@ type ContainerStateUpdater struct {
 }
 
 func (m *ContainerStateUpdater) UpdateContainerSchedulingState(request *si.UpdateContainerSchedulingStateRequest) {
-	m.Lock()
-	defer m.Unlock()
-	m.sentUpdate = request
+	_ = "STUB: not implemented"
+	return
 }
 
 func (m *ContainerStateUpdater) GetContainerUpdateRequest() *si.UpdateContainerSchedulingStateRequest {
-	m.RLock()
-	defer m.RUnlock()
-	return m.sentUpdate
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // NewContainerStateUpdater returns a mock that can allows retrieval of the update that was sent.
-func NewContainerStateUpdater() *ContainerStateUpdater {
-	return &ContainerStateUpdater{}
-}
+func NewContainerStateUpdater() *ContainerStateUpdater { _ = "STUB: not implemented"; return nil }

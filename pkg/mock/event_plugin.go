@@ -30,30 +30,9 @@ type EventPlugin struct {
 	locking.Mutex
 }
 
-func (m *EventPlugin) SendEvent(events []*si.EventRecord) {
-	m.Lock()
-	defer m.Unlock()
+func (m *EventPlugin) SendEvent(events []*si.EventRecord) { _ = "STUB: not implemented"; return }
 
-	for _, event := range events {
-		m.records <- event
-	}
-}
-
-func (m *EventPlugin) GetNextEventRecord() *si.EventRecord {
-	m.Lock()
-	defer m.Unlock()
-
-	select {
-	case record := <-m.records:
-		return record
-	default:
-		return nil
-	}
-}
+func (m *EventPlugin) GetNextEventRecord() *si.EventRecord { _ = "STUB: not implemented"; return nil }
 
 // NewEventPlugin creates a mocked event plugin
-func NewEventPlugin() *EventPlugin {
-	return &EventPlugin{
-		records: make(chan *si.EventRecord, 3),
-	}
-}
+func NewEventPlugin() *EventPlugin { _ = "STUB: not implemented"; return nil }

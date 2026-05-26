@@ -19,10 +19,8 @@
 package events
 
 import (
-	"github.com/apache/yunikorn-core/pkg/common"
 	"github.com/apache/yunikorn-core/pkg/common/resources"
 	"github.com/apache/yunikorn-core/pkg/events"
-	"github.com/apache/yunikorn-scheduler-interface/lib/go/si"
 )
 
 type NodeEvents struct {
@@ -30,94 +28,45 @@ type NodeEvents struct {
 }
 
 func (n *NodeEvents) SendNodeAddedEvent(nodeID string, capacity *resources.Resource) {
-	if !n.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateNodeEventRecord(nodeID, "Node added to the scheduler", common.Empty, si.EventRecord_ADD,
-		si.EventRecord_DETAILS_NONE, capacity)
-	n.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
-func (n *NodeEvents) SendNodeRemovedEvent(nodeID string) {
-	if !n.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateNodeEventRecord(nodeID, "Node removed from the scheduler", common.Empty, si.EventRecord_REMOVE,
-		si.EventRecord_NODE_DECOMISSION, nil)
-	n.eventSystem.AddEvent(event)
-}
+func (n *NodeEvents) SendNodeRemovedEvent(nodeID string) { _ = "STUB: not implemented"; return }
 
 func (n *NodeEvents) SendAllocationAddedEvent(nodeID, allocKey string, res *resources.Resource) {
-	if !n.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateNodeEventRecord(nodeID, common.Empty, allocKey, si.EventRecord_ADD,
-		si.EventRecord_NODE_ALLOC, res)
-	n.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (n *NodeEvents) SendAllocationRemovedEvent(nodeID, allocKey string, res *resources.Resource) {
-	if !n.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateNodeEventRecord(nodeID, common.Empty, allocKey, si.EventRecord_REMOVE,
-		si.EventRecord_NODE_ALLOC, res)
-	n.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (n *NodeEvents) SendNodeSchedulableChangedEvent(nodeID string, ready bool) {
-	if !n.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	var reason string
-	if ready {
-		reason = "schedulable: true"
-	} else {
-		reason = "schedulable: false"
-	}
-	event := events.CreateNodeEventRecord(nodeID, reason, common.Empty, si.EventRecord_SET,
-		si.EventRecord_NODE_SCHEDULABLE, nil)
-	n.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (n *NodeEvents) SendNodeCapacityChangedEvent(nodeID string, total *resources.Resource) {
-	if !n.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateNodeEventRecord(nodeID, common.Empty, common.Empty, si.EventRecord_SET,
-		si.EventRecord_NODE_CAPACITY, total)
-	n.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (n *NodeEvents) SendNodeOccupiedResourceChangedEvent(nodeID string, occupied *resources.Resource) {
-	if !n.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateNodeEventRecord(nodeID, common.Empty, common.Empty, si.EventRecord_SET,
-		si.EventRecord_NODE_OCCUPIED, occupied)
-	n.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (n *NodeEvents) SendReservedEvent(nodeID string, res *resources.Resource, askID string) {
-	if !n.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateNodeEventRecord(nodeID, common.Empty, askID, si.EventRecord_ADD,
-		si.EventRecord_NODE_RESERVATION, res)
-	n.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (n *NodeEvents) SendUnreservedEvent(nodeID string, res *resources.Resource, askID string) {
-	if !n.eventSystem.IsEventTrackingEnabled() {
-		return
-	}
-	event := events.CreateNodeEventRecord(nodeID, common.Empty, askID, si.EventRecord_REMOVE,
-		si.EventRecord_NODE_RESERVATION, res)
-	n.eventSystem.AddEvent(event)
+	_ = "STUB: not implemented"
+	return
 }
 
-func NewNodeEvents(evt events.EventSystem) *NodeEvents {
-	return &NodeEvents{
-		eventSystem: evt,
-	}
-}
+func NewNodeEvents(evt events.EventSystem) *NodeEvents { _ = "STUB: not implemented"; return nil }

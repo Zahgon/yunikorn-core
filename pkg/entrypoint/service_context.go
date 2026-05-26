@@ -19,10 +19,6 @@
 package entrypoint
 
 import (
-	"go.uber.org/zap"
-
-	"github.com/apache/yunikorn-core/pkg/events"
-	"github.com/apache/yunikorn-core/pkg/log"
 	"github.com/apache/yunikorn-core/pkg/metrics"
 	"github.com/apache/yunikorn-core/pkg/scheduler"
 	"github.com/apache/yunikorn-core/pkg/webservice"
@@ -36,18 +32,4 @@ type ServiceContext struct {
 	MetricsCollector metrics.InternalMetricsCollector
 }
 
-func (s *ServiceContext) StopAll() {
-	log.Log(log.Entrypoint).Info("ServiceContext stop all services")
-	if s.WebApp != nil {
-		if err := s.WebApp.StopWebApp(); err != nil {
-			log.Log(log.Entrypoint).Error("failed to stop web-app",
-				zap.Error(err))
-		}
-	}
-	if s.MetricsCollector != nil {
-		s.MetricsCollector.Stop()
-	}
-	s.Scheduler.Stop()
-	s.RMProxy.Stop()
-	events.GetEventSystem().Stop()
-}
+func (s *ServiceContext) StopAll() { _ = "STUB: not implemented"; return }

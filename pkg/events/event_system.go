@@ -19,17 +19,9 @@
 package events
 
 import (
-	"fmt"
 	"sync"
-	"time"
 
-	"go.uber.org/zap"
-
-	"github.com/apache/yunikorn-core/pkg/common"
-	"github.com/apache/yunikorn-core/pkg/common/configs"
 	"github.com/apache/yunikorn-core/pkg/locking"
-	"github.com/apache/yunikorn-core/pkg/log"
-	"github.com/apache/yunikorn-core/pkg/metrics"
 	"github.com/apache/yunikorn-scheduler-interface/lib/go/si"
 )
 
@@ -98,216 +90,74 @@ type EventSystemImpl struct {
 
 // CreateEventStream creates an event stream. See the interface for details.
 func (ec *EventSystemImpl) CreateEventStream(name string, count uint64) *EventStream {
-	return ec.streaming.CreateEventStream(name, count)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // RemoveStream graceful termination of an event streaming for a consumer. See the interface for details.
-func (ec *EventSystemImpl) RemoveStream(consumer *EventStream) {
-	ec.streaming.RemoveEventStream(consumer)
-}
+func (ec *EventSystemImpl) RemoveStream(consumer *EventStream) { _ = "STUB: not implemented"; return }
 
 // GetEventsFromID retrieves historical elements. See the interface for details.
 func (ec *EventSystemImpl) GetEventsFromID(id, count uint64) ([]*si.EventRecord, uint64, uint64) {
-	return ec.eventBuffer.GetEventsFromID(id, count)
+	_ = "STUB: not implemented"
+	return nil, 0, 0
 }
 
 // GetEventSystem returns the event system instance. Initialization happens during the first call.
-func GetEventSystem() EventSystem {
-	once.Do(func() {
-		Init()
-	})
-	return ev
-}
+func GetEventSystem() EventSystem { _ = "STUB: not implemented"; return *new(EventSystem) }
 
 // IsEventTrackingEnabled whether history tracking is currently enabled or not.
-func (ec *EventSystemImpl) IsEventTrackingEnabled() bool {
-	ec.RLock()
-	defer ec.RUnlock()
-	return ec.trackingEnabled
-}
+func (ec *EventSystemImpl) IsEventTrackingEnabled() bool { _ = "STUB: not implemented"; return false }
 
 // GetRequestCapacity returns the capacity of an intermediate storage which is used by the shim publisher.
-func (ec *EventSystemImpl) GetRequestCapacity() uint64 {
-	ec.RLock()
-	defer ec.RUnlock()
-	return ec.requestCapacity
-}
+func (ec *EventSystemImpl) GetRequestCapacity() uint64 { _ = "STUB: not implemented"; return 0 }
 
 // GetRingBufferCapacity returns the capacity of the buffer which stores historical elements.
-func (ec *EventSystemImpl) GetRingBufferCapacity() uint64 {
-	ec.RLock()
-	defer ec.RUnlock()
-	return ec.ringBufferCapacity
-}
+func (ec *EventSystemImpl) GetRingBufferCapacity() uint64 { _ = "STUB: not implemented"; return 0 }
 
 // Init Initializes the event system.
 // Only exported for testing.
-func Init() {
-	store := newEventStore(getRequestCapacity())
-	buffer := newEventRingBuffer(getRingBufferCapacity())
-	ev = &EventSystemImpl{
-		Store:         store,
-		channel:       make(chan *si.EventRecord, configs.DefaultEventChannelSize),
-		stop:          make(chan bool),
-		stopped:       false,
-		eventBuffer:   buffer,
-		eventSystemId: fmt.Sprintf("event-system-%d", time.Now().Unix()),
-		publisher:     CreateShimPublisher(store),
-		streaming:     NewEventStreaming(buffer),
-	}
-}
+func Init() { _ = "STUB: not implemented"; return }
 
 // StartService starts the event processing in the background. See the interface for details.
-func (ec *EventSystemImpl) StartService() {
-	ec.StartServiceWithPublisher(true)
-}
+func (ec *EventSystemImpl) StartService() { _ = "STUB: not implemented"; return }
 
 // StartServiceWithPublisher starts the event processing background routines.
 // Only exported for testing.
 func (ec *EventSystemImpl) StartServiceWithPublisher(withPublisher bool) {
-	ec.Lock()
-	defer ec.Unlock()
-
-	configs.AddConfigMapCallback(ec.eventSystemId, func() {
-		go ec.reloadConfig()
-	})
-
-	ec.trackingEnabled = isTrackingEnabled()
-	ec.ringBufferCapacity = getRingBufferCapacity()
-	ec.requestCapacity = getRequestCapacity()
-
-	go func() {
-		log.Log(log.Events).Info("Starting event system handler")
-		for {
-			select {
-			case <-ec.stop:
-				return
-			case event, ok := <-ec.channel:
-				if !ok {
-					return
-				}
-				if event != nil {
-					ec.Store.Store(event)
-					ec.eventBuffer.Add(event)
-					ec.streaming.PublishEvent(event)
-					metrics.GetEventMetrics().IncEventsProcessed()
-				}
-			}
-		}
-	}()
-	if withPublisher {
-		ec.publisher.StartService()
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // Stop stops the event system.
-func (ec *EventSystemImpl) Stop() {
-	ec.Lock()
-	defer ec.Unlock()
-
-	configs.RemoveConfigMapCallback(ec.eventSystemId)
-
-	if ec.stopped {
-		return
-	}
-
-	ec.stop <- true
-	if ec.channel != nil {
-		close(ec.channel)
-		ec.channel = nil
-	}
-	ec.publisher.Stop()
-	ec.stopped = true
-}
+func (ec *EventSystemImpl) Stop() { _ = "STUB: not implemented"; return }
 
 // AddEvent adds an event record to the event system. See the interface for details.
-func (ec *EventSystemImpl) AddEvent(event *si.EventRecord) {
-	if event != nil {
-		event.Message = truncateEventMessage(event.Message)
-	}
-
-	metrics.GetEventMetrics().IncEventsCreated()
-	select {
-	case ec.channel <- event:
-		metrics.GetEventMetrics().IncEventsChanneled()
-	default:
-		log.Log(log.Events).Debug("could not add Event to channel")
-		metrics.GetEventMetrics().IncEventsNotChanneled()
-	}
-}
+func (ec *EventSystemImpl) AddEvent(event *si.EventRecord) { _ = "STUB: not implemented"; return }
 
 // truncates event message to 1024 characters for k8s compatibility
-func truncateEventMessage(message string) string {
-	const k8sEventMessageLimit = 1024
-	if len(message) <= k8sEventMessageLimit {
-		return message
-	}
-	return message[:k8sEventMessageLimit-3] + "..."
-}
+func truncateEventMessage(message string) string { _ = "STUB: not implemented"; return "" }
 
-func isTrackingEnabled() bool {
-	return common.GetConfigurationBool(configs.GetConfigMap(), configs.CMEventTrackingEnabled, configs.DefaultEventTrackingEnabled)
-}
+func isTrackingEnabled() bool { _ = "STUB: not implemented"; return false }
 
-func getRequestCapacity() uint64 {
-	capacity := common.GetConfigurationUint(configs.GetConfigMap(), configs.CMEventRequestCapacity, configs.DefaultEventRequestCapacity)
-	if capacity == 0 {
-		log.Log(log.Events).Warn("Request capacity is set to 0, using default",
-			zap.String("property", configs.CMEventRequestCapacity),
-			zap.Uint64("default", configs.DefaultEventRequestCapacity))
-		return configs.DefaultEventRequestCapacity
-	}
-	return capacity
-}
+func getRequestCapacity() uint64 { _ = "STUB: not implemented"; return 0 }
 
-func getRingBufferCapacity() uint64 {
-	capacity := common.GetConfigurationUint(configs.GetConfigMap(), configs.CMEventRingBufferCapacity, configs.DefaultEventRingBufferCapacity)
-	if capacity == 0 {
-		log.Log(log.Events).Warn("Ring buffer capacity is set to 0, using default",
-			zap.String("property", configs.CMEventRingBufferCapacity),
-			zap.Uint64("default", configs.DefaultEventRingBufferCapacity))
-		return configs.DefaultEventRingBufferCapacity
-	}
-	return capacity
-}
+func getRingBufferCapacity() uint64 { _ = "STUB: not implemented"; return 0 }
 
-func (ec *EventSystemImpl) isRestartNeeded() bool {
-	ec.RLock()
-	defer ec.RUnlock()
-	return isTrackingEnabled() != ec.trackingEnabled
-}
+func (ec *EventSystemImpl) isRestartNeeded() bool { _ = "STUB: not implemented"; return false }
 
 // Restart restarts the event system, used during config update.
-func (ec *EventSystemImpl) Restart() {
-	ec.Stop()
-	ec.StartServiceWithPublisher(true)
-}
+func (ec *EventSystemImpl) Restart() { _ = "STUB: not implemented"; return }
 
 // GetEventStreams returns the current active event streams.
 func (ec *EventSystemImpl) GetEventStreams() []EventStreamData {
-	return ec.streaming.GetEventStreams()
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // VisibleForTesting
-func (ec *EventSystemImpl) CloseAllStreams() {
-	ec.streaming.Lock()
-	defer ec.streaming.Unlock()
-	for consumer := range ec.streaming.eventStreams {
-		ec.streaming.removeEventStream(consumer)
-	}
-}
+func (ec *EventSystemImpl) CloseAllStreams() { _ = "STUB: not implemented"; return }
 
-func (ec *EventSystemImpl) reloadConfig() {
-	ec.Lock()
-	ec.requestCapacity = getRequestCapacity()
-	ec.ringBufferCapacity = getRingBufferCapacity()
-	ec.Unlock()
+func (ec *EventSystemImpl) reloadConfig() { _ = "STUB: not implemented"; return }
 
-	// resize the ring buffer & event store with new capacity
-	ec.Store.SetStoreSize(ec.requestCapacity)
-	ec.eventBuffer.Resize(ec.ringBufferCapacity)
-
-	if ec.isRestartNeeded() {
-		ec.Restart()
-	}
-}
+// resize the ring buffer & event store with new capacity

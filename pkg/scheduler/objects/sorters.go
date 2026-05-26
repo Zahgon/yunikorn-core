@@ -19,172 +19,55 @@
 package objects
 
 import (
-	"sort"
-	"time"
-
 	"github.com/apache/yunikorn-core/pkg/common/resources"
-	"github.com/apache/yunikorn-core/pkg/metrics"
 	"github.com/apache/yunikorn-core/pkg/scheduler/policies"
 )
 
 func sortQueue(queues []*Queue, fairMaxResources []*resources.Resource, sortType policies.SortPolicy, considerPriority bool) {
-	sortingStart := time.Now()
-	if sortType == policies.FairSortPolicy {
-		if considerPriority {
-			sortQueuesByPriorityAndFairness(queues, fairMaxResources)
-		} else {
-			sortQueuesByFairnessAndPriority(queues, fairMaxResources)
-		}
-	} else {
-		if considerPriority {
-			sortQueuesByPriority(queues)
-		}
-	}
-	metrics.GetSchedulerMetrics().ObserveQueueSortingLatency(sortingStart)
+	_ = "STUB: not implemented"
+	return
 }
 
-func sortQueuesByPriority(queues []*Queue) {
-	sort.SliceStable(queues, func(i, j int) bool {
-		l := queues[i]
-		r := queues[j]
-		lPriority := l.GetCurrentPriority()
-		rPriority := r.GetCurrentPriority()
-		return lPriority > rPriority
-	})
-}
+func sortQueuesByPriority(queues []*Queue) { _ = "STUB: not implemented"; return }
 
 func sortQueuesByPriorityAndFairness(queues []*Queue, fairMaxResources []*resources.Resource) {
-	sort.SliceStable(queues, func(i, j int) bool {
-		l := queues[i]
-		r := queues[j]
-		lPriority := l.GetCurrentPriority()
-		rPriority := r.GetCurrentPriority()
-		if lPriority > rPriority {
-			return true
-		}
-		if lPriority < rPriority {
-			return false
-		}
-
-		comp := resources.CompUsageRatioSeparately(l.GetAllocatedResource(), l.GetGuaranteedResource(), fairMaxResources[i],
-			r.GetAllocatedResource(), r.GetGuaranteedResource(), fairMaxResources[j])
-
-		if comp == 0 {
-			return resources.StrictlyGreaterThan(resources.Sub(l.GetPendingResource(), r.GetPendingResource()), resources.Zero)
-		}
-		return comp < 0
-	})
+	_ = "STUB: not implemented"
+	return
 }
 
 func sortQueuesByFairnessAndPriority(queues []*Queue, fairMaxResources []*resources.Resource) {
-	sort.SliceStable(queues, func(i, j int) bool {
-		l := queues[i]
-		r := queues[j]
-
-		comp := resources.CompUsageRatioSeparately(l.GetAllocatedResource(), l.GetGuaranteedResource(), fairMaxResources[i],
-			r.GetAllocatedResource(), r.GetGuaranteedResource(), fairMaxResources[j])
-		if comp == 0 {
-			lPriority := l.GetCurrentPriority()
-			rPriority := r.GetCurrentPriority()
-			if lPriority > rPriority {
-				return true
-			}
-			if lPriority < rPriority {
-				return false
-			}
-			return resources.StrictlyGreaterThan(resources.Sub(l.GetPendingResource(), r.GetPendingResource()), resources.Zero)
-		}
-		return comp < 0
-	})
+	_ = "STUB: not implemented"
+	return
 }
 
 func sortApplications(apps map[string]*Application, sortType policies.SortPolicy, considerPriority bool, globalResource *resources.Resource) []*Application {
-	sortingStart := time.Now()
-	sortedApps := filterOnPendingResources(apps)
-	switch sortType {
-	case policies.FairSortPolicy:
-		if considerPriority {
-			sortApplicationsByPriorityAndFairness(sortedApps, globalResource)
-		} else {
-			sortApplicationsByFairnessAndPriority(sortedApps, globalResource)
-		}
-	case policies.FifoSortPolicy:
-		if considerPriority {
-			sortApplicationsByPriorityAndSubmissionTime(sortedApps)
-		} else {
-			sortApplicationsBySubmissionTimeAndPriority(sortedApps)
-		}
-	}
-	metrics.GetSchedulerMetrics().ObserveAppSortingLatency(sortingStart)
-	return sortedApps
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func sortApplicationsByFairnessAndPriority(sortedApps []*Application, globalResource *resources.Resource) {
-	sort.SliceStable(sortedApps, func(i, j int) bool {
-		l := sortedApps[i]
-		r := sortedApps[j]
-		if comp := resources.CompUsageRatio(l.GetAllocatedResource(), r.GetAllocatedResource(), globalResource); comp != 0 {
-			return comp < 0
-		}
-		return l.GetAskMaxPriority() > r.GetAskMaxPriority()
-	})
+	_ = "STUB: not implemented"
+	return
 }
 
 func sortApplicationsByPriorityAndFairness(sortedApps []*Application, globalResource *resources.Resource) {
-	sort.SliceStable(sortedApps, func(i, j int) bool {
-		l := sortedApps[i]
-		r := sortedApps[j]
-		leftPriority := l.GetAskMaxPriority()
-		rightPriority := r.GetAskMaxPriority()
-		if leftPriority > rightPriority {
-			return true
-		}
-		if leftPriority < rightPriority {
-			return false
-		}
-		return resources.CompUsageRatio(l.GetAllocatedResource(), r.GetAllocatedResource(), globalResource) < 0
-	})
+	_ = "STUB: not implemented"
+	return
 }
 
 func sortApplicationsBySubmissionTimeAndPriority(sortedApps []*Application) {
-	sort.SliceStable(sortedApps, func(i, j int) bool {
-		l := sortedApps[i]
-		r := sortedApps[j]
-		lSubTime := l.GetSubmissionTime()
-		rSubTime := r.GetSubmissionTime()
-		if lSubTime.Before(rSubTime) {
-			return true
-		}
-		if rSubTime.Before(lSubTime) {
-			return false
-		}
-		return l.GetAskMaxPriority() > r.GetAskMaxPriority()
-	})
+	_ = "STUB: not implemented"
+	return
 }
 
 func sortApplicationsByPriorityAndSubmissionTime(sortedApps []*Application) {
-	sort.SliceStable(sortedApps, func(i, j int) bool {
-		l := sortedApps[i]
-		r := sortedApps[j]
-		leftPriority := l.GetAskMaxPriority()
-		rightPriority := r.GetAskMaxPriority()
-		if leftPriority > rightPriority {
-			return true
-		}
-		if leftPriority < rightPriority {
-			return false
-		}
-		return l.GetSubmissionTime().Before(r.GetSubmissionTime())
-	})
+	_ = "STUB: not implemented"
+	return
 }
 
 func filterOnPendingResources(apps map[string]*Application) []*Application {
-	filteredApps := make([]*Application, 0)
-	for _, app := range apps {
-		// Only look at app when pending-res > 0
-		if resources.StrictlyGreaterThanZero(app.GetPendingResource()) {
-			filteredApps = append(filteredApps, app)
-		}
-	}
-	return filteredApps
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// Only look at app when pending-res > 0

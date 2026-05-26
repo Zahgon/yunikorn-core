@@ -18,20 +18,6 @@
 
 package configs
 
-import (
-	"bytes"
-	"crypto/sha256"
-	"errors"
-	"fmt"
-	"io"
-	"strings"
-
-	"go.uber.org/zap"
-	"go.yaml.in/yaml/v3"
-
-	"github.com/apache/yunikorn-core/pkg/log"
-)
-
 // SchedulerConfig can contain multiple partitions. Each partition contains the queue definition for a logical
 // set of scheduler resources.
 type SchedulerConfig struct {
@@ -159,53 +145,26 @@ type NodeSortingPolicy struct {
 }
 
 func LoadSchedulerConfigFromByteArray(content []byte) (*SchedulerConfig, error) {
-	conf, err := ParseAndValidateConfig(content)
-	if err != nil {
-		return nil, err
-	}
-	// Create a sha256 checksum for this validated config
-	SetChecksum(content, conf)
-	return conf, err
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
-func SetChecksum(content []byte, conf *SchedulerConfig) {
-	noChecksumContent := GetConfigurationString(content)
-	conf.Checksum = fmt.Sprintf("%X", sha256.Sum256([]byte(noChecksumContent)))
-}
+// Create a sha256 checksum for this validated config
+
+func SetChecksum(content []byte, conf *SchedulerConfig) { _ = "STUB: not implemented"; return }
 
 func ParseAndValidateConfig(content []byte) (*SchedulerConfig, error) {
-	conf := &SchedulerConfig{}
-	decoder := yaml.NewDecoder(bytes.NewReader(content))
-	decoder.KnownFields(true) // Enable strict unmarshaling behavior
-	err := decoder.Decode(conf)
-	if err != nil && !errors.Is(err, io.EOF) { // empty content may have EOF error, skip it
-		log.Log(log.Config).Error("failed to parse queue configuration",
-			zap.Error(err))
-		return nil, err
-	}
-	// validate the config
-	err = Validate(conf)
-	if err != nil {
-		log.Log(log.Config).Error("queue configuration validation failed",
-			zap.Error(err))
-		return nil, err
-	}
-	return conf, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
-func GetConfigurationString(requestBytes []byte) string {
-	conf := string(requestBytes)
-	checksum := "checksum: "
-	checksumLength := 64 + len(checksum)
-	if strings.Contains(conf, checksum) {
-		checksum += strings.Split(conf, checksum)[1]
-		checksum = strings.TrimRight(checksum, "\n")
-		if len(checksum) > checksumLength {
-			checksum = checksum[:checksumLength]
-		}
-	}
-	return strings.ReplaceAll(conf, checksum, "")
-}
+// Enable strict unmarshaling behavior
+
+// empty content may have EOF error, skip it
+
+// validate the config
+
+func GetConfigurationString(requestBytes []byte) string { _ = "STUB: not implemented"; return "" }
 
 // DefaultSchedulerConfig contains the default scheduler configuration; used if no other is provided
 var DefaultSchedulerConfig = `

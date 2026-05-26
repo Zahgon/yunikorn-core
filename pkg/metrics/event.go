@@ -30,98 +30,22 @@ type EventMetrics struct {
 	totalEventsCollected    prometheus.Gauge
 }
 
-func initEventMetrics() *EventMetrics {
-	metrics := &EventMetrics{}
-
-	metrics.totalEventsCreated = prometheus.NewGauge(
-		prometheus.GaugeOpts{
-			Namespace: Namespace,
-			Subsystem: EventSubsystem,
-			Name:      "total_created",
-			Help:      "total events created",
-		})
-	metrics.totalEventsChanneled = prometheus.NewGauge(
-		prometheus.GaugeOpts{
-			Namespace: Namespace,
-			Subsystem: EventSubsystem,
-			Name:      "total_channeled",
-			Help:      "total events channeled",
-		})
-	metrics.totalEventsNotChanneled = prometheus.NewGauge(
-		prometheus.GaugeOpts{
-			Namespace: Namespace,
-			Subsystem: EventSubsystem,
-			Name:      "total_not_channeled",
-			Help:      "total events not channeled",
-		})
-	metrics.totalEventsProcessed = prometheus.NewGauge(
-		prometheus.GaugeOpts{
-			Namespace: Namespace,
-			Subsystem: EventSubsystem,
-			Name:      "total_processed",
-			Help:      "total events processed",
-		})
-	metrics.totalEventsStored = prometheus.NewGauge(
-		prometheus.GaugeOpts{
-			Namespace: Namespace,
-			Subsystem: EventSubsystem,
-			Name:      "total_stored",
-			Help:      "total events stored",
-		})
-	metrics.totalEventsNotStored = prometheus.NewGauge(
-		prometheus.GaugeOpts{
-			Namespace: Namespace,
-			Subsystem: EventSubsystem,
-			Name:      "total_not_stored",
-			Help:      "total events not stored",
-		})
-	metrics.totalEventsCollected = prometheus.NewGauge(
-		prometheus.GaugeOpts{
-			Namespace: Namespace,
-			Subsystem: EventSubsystem,
-			Name:      "total_collected",
-			Help:      "total events collected",
-		})
-
-	return metrics
-}
+func initEventMetrics() *EventMetrics { _ = "STUB: not implemented"; return nil }
 
 // Reset all metrics that implement the Set functionality.
 // Should only be used in tests
-func (em *EventMetrics) Reset() {
-	em.totalEventsCollected.Set(0)
-	em.totalEventsCreated.Set(0)
-	em.totalEventsChanneled.Set(0)
-	em.totalEventsNotChanneled.Set(0)
-	em.totalEventsStored.Set(0)
-	em.totalEventsNotStored.Set(0)
-	em.totalEventsProcessed.Set(0)
-}
+func (em *EventMetrics) Reset() { _ = "STUB: not implemented"; return }
 
-func (em *EventMetrics) IncEventsCreated() {
-	em.totalEventsCreated.Inc()
-}
+func (em *EventMetrics) IncEventsCreated() { _ = "STUB: not implemented"; return }
 
-func (em *EventMetrics) IncEventsChanneled() {
-	em.totalEventsChanneled.Inc()
-}
+func (em *EventMetrics) IncEventsChanneled() { _ = "STUB: not implemented"; return }
 
-func (em *EventMetrics) IncEventsNotChanneled() {
-	em.totalEventsNotChanneled.Inc()
-}
+func (em *EventMetrics) IncEventsNotChanneled() { _ = "STUB: not implemented"; return }
 
-func (em *EventMetrics) IncEventsProcessed() {
-	em.totalEventsProcessed.Inc()
-}
+func (em *EventMetrics) IncEventsProcessed() { _ = "STUB: not implemented"; return }
 
-func (em *EventMetrics) IncEventsStored() {
-	em.totalEventsStored.Inc()
-}
+func (em *EventMetrics) IncEventsStored() { _ = "STUB: not implemented"; return }
 
-func (em *EventMetrics) IncEventsNotStored() {
-	em.totalEventsNotStored.Inc()
-}
+func (em *EventMetrics) IncEventsNotStored() { _ = "STUB: not implemented"; return }
 
-func (em *EventMetrics) AddEventsCollected(collectedEvents int) {
-	em.totalEventsCollected.Add(float64(collectedEvents))
-}
+func (em *EventMetrics) AddEventsCollected(collectedEvents int) { _ = "STUB: not implemented"; return }

@@ -19,15 +19,9 @@
 package scheduler
 
 import (
-	"fmt"
 	"time"
 
-	"go.uber.org/zap"
-
-	"github.com/apache/yunikorn-core/pkg/common/configs"
-	"github.com/apache/yunikorn-core/pkg/common/resources"
 	"github.com/apache/yunikorn-core/pkg/locking"
-	"github.com/apache/yunikorn-core/pkg/log"
 	"github.com/apache/yunikorn-core/pkg/metrics"
 	"github.com/apache/yunikorn-core/pkg/scheduler/objects"
 	"github.com/apache/yunikorn-core/pkg/webservice/dao"
@@ -46,298 +40,88 @@ type HealthChecker struct {
 }
 
 func NewHealthChecker(schedulerContext *ClusterContext) *HealthChecker {
-	checker := &HealthChecker{
-		context: schedulerContext,
-	}
-	checker.confWatcherId = fmt.Sprintf("health-checker-%p", checker)
-
-	return checker
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (c *HealthChecker) GetPeriod() time.Duration {
-	c.RLock()
-	defer c.RUnlock()
-	return c.period
+	_ = "STUB: not implemented"
+	return *new(time.Duration)
 }
 
-func (c *HealthChecker) IsEnabled() bool {
-	c.RLock()
-	defer c.RUnlock()
-	return c.enabled
-}
+func (c *HealthChecker) IsEnabled() bool { _ = "STUB: not implemented"; return false }
 
 func (c *HealthChecker) readPeriod() time.Duration {
-	value, ok := configs.GetConfigMap()[configs.HealthCheckInterval]
-	if !ok {
-		return configs.DefaultHealthCheckInterval
-	}
-
-	result, err := time.ParseDuration(value)
-	if err != nil {
-		log.Log(log.SchedHealth).Warn("Failed to parse configuration value",
-			zap.String("key", configs.HealthCheckInterval),
-			zap.String("value", value),
-			zap.Error(err))
-		return configs.DefaultHealthCheckInterval
-	}
-	if result < 0 {
-		result = 0
-	}
-	return result
+	_ = "STUB: not implemented"
+	return *new(time.Duration)
 }
 
 // Start executes healthCheck service in the background
-func (c *HealthChecker) Start() {
-	c.startInternal(true)
-}
+func (c *HealthChecker) Start() { _ = "STUB: not implemented"; return }
 
-func (c *HealthChecker) startInternal(runImmediately bool) {
-	if runImmediately {
-		c.runOnce()
-	}
+func (c *HealthChecker) startInternal(runImmediately bool) { _ = "STUB: not implemented"; return }
 
-	c.Lock()
-	defer c.Unlock()
+// disabled
 
-	configs.AddConfigMapCallback(c.confWatcherId, func() {
-		go c.reloadConfig()
-	})
+func (c *HealthChecker) Stop() { _ = "STUB: not implemented"; return }
 
-	period := c.readPeriod()
-	if period > 0 {
-		stopChan := make(chan struct{})
-		c.stopChan = &stopChan
-		c.period = period
-		c.enabled = true
+func (c *HealthChecker) Restart() { _ = "STUB: not implemented"; return }
 
-		log.Log(log.SchedHealth).Info("Starting periodic health checker", zap.Duration("interval", period))
+func (c *HealthChecker) reloadConfig() { _ = "STUB: not implemented"; return }
 
-		go func() {
-			ticker := time.NewTicker(period)
-			for {
-				select {
-				case <-stopChan:
-					ticker.Stop()
-					return
-				case <-ticker.C:
-					c.runOnce()
-				}
-			}
-		}()
-	} else {
-		// disabled
-		c.stopChan = nil
-		c.period = 0
-		c.enabled = false
-		log.Log(log.SchedHealth).Info("Periodic health checker disabled")
-	}
-}
+func (c *HealthChecker) isRestartNeeded() bool { _ = "STUB: not implemented"; return false }
 
-func (c *HealthChecker) Stop() {
-	c.Lock()
-	defer c.Unlock()
-
-	configs.RemoveConfigMapCallback(c.confWatcherId)
-
-	if c.stopChan != nil {
-		log.Log(log.SchedHealth).Info("Stopping periodic health checker")
-		*c.stopChan <- struct{}{}
-		close(*c.stopChan)
-		c.stopChan = nil
-	}
-}
-
-func (c *HealthChecker) Restart() {
-	c.Stop()
-	c.startInternal(false)
-}
-
-func (c *HealthChecker) reloadConfig() {
-	if c.isRestartNeeded() {
-		c.Restart()
-	}
-}
-
-func (c *HealthChecker) isRestartNeeded() bool {
-	c.Lock()
-	defer c.Unlock()
-
-	period := c.readPeriod()
-	return period != c.period
-}
-
-func (c *HealthChecker) runOnce() {
-	schedulerMetrics := metrics.GetSchedulerMetrics()
-	result := GetSchedulerHealthStatus(schedulerMetrics, c.context)
-	updateSchedulerLastHealthStatus(&result, c.context)
-	if !result.Healthy {
-		for _, v := range result.HealthChecks {
-			if v.Succeeded {
-				continue
-			}
-			log.Log(log.SchedHealth).Warn("Scheduler is not healthy",
-				zap.String("name", v.Name),
-				zap.String("description", v.Description),
-				zap.String("message", v.DiagnosisMessage))
-		}
-	} else {
-		log.Log(log.SchedHealth).Debug("Scheduler is healthy")
-	}
-}
+func (c *HealthChecker) runOnce() { _ = "STUB: not implemented"; return }
 
 func updateSchedulerLastHealthStatus(latest *dao.SchedulerHealthDAOInfo, schedulerContext *ClusterContext) {
-	schedulerContext.SetLastHealthCheckResult(latest)
+	_ = "STUB: not implemented"
+	return
 }
 
 func GetSchedulerHealthStatus(metrics *metrics.SchedulerMetrics, schedulerContext *ClusterContext) dao.SchedulerHealthDAOInfo {
-	var healthInfo []dao.HealthCheckInfo
-	healthInfo = append(healthInfo, checkSchedulingErrors(metrics))
-	healthInfo = append(healthInfo, checkFailedNodes(metrics))
-	healthInfo = append(healthInfo, checkSchedulingContext(schedulerContext)...)
-	healthy := true
-	for _, h := range healthInfo {
-		if !h.Succeeded {
-			healthy = false
-			break
-		}
-	}
-	return dao.SchedulerHealthDAOInfo{
-		Healthy:      healthy,
-		HealthChecks: healthInfo,
-	}
+	_ = "STUB: not implemented"
+	return *new(dao.SchedulerHealthDAOInfo)
 }
+
 func CreateCheckInfo(succeeded bool, name, description, message string) dao.HealthCheckInfo {
-	return dao.HealthCheckInfo{
-		Name:             name,
-		Succeeded:        succeeded,
-		Description:      description,
-		DiagnosisMessage: message,
-	}
+	_ = "STUB: not implemented"
+	return *new(dao.HealthCheckInfo)
 }
+
 func checkSchedulingErrors(metrics *metrics.SchedulerMetrics) dao.HealthCheckInfo {
-	schedulingErrors, err := metrics.GetSchedulingErrors()
-	if err != nil {
-		return CreateCheckInfo(false, "Scheduling errors", "Check for scheduling error entries in metrics", err.Error())
-	}
-	diagnosisMsg := fmt.Sprintf("There were %v scheduling errors logged in the metrics", schedulingErrors)
-	return CreateCheckInfo(schedulingErrors == 0, "Scheduling errors", "Check for scheduling error entries in metrics", diagnosisMsg)
+	_ = "STUB: not implemented"
+	return *new(dao.HealthCheckInfo)
 }
 
 func checkFailedNodes(metrics *metrics.SchedulerMetrics) dao.HealthCheckInfo {
-	failedNodes, err := metrics.GetFailedNodes()
-	if err != nil {
-		return CreateCheckInfo(false, "Failed nodes", "Check for failed nodes entries in metrics", err.Error())
-	}
-	diagnosisMsg := fmt.Sprintf("There were %v failed nodes logged in the metrics", failedNodes)
-	return CreateCheckInfo(failedNodes == 0, "Failed nodes", "Check for failed nodes entries in metrics", diagnosisMsg)
+	_ = "STUB: not implemented"
+	return *new(dao.HealthCheckInfo)
 }
 
 func checkSchedulingContext(schedulerContext *ClusterContext) []dao.HealthCheckInfo {
+	_ = "STUB: not implemented"
 	// check for negative resources
-	var partitionsWithNegResources []string
-	var nodesWithNegResources []string
-	// total partition resource = sum of node resources
-	var totalResourceMismatch []string
-	// node total resource = allocated resource + occupied resource + available resource
-	var nodeTotalMismatch []string
-	// check reservation/node ration
-	var partitionReservationRatio []float32
-	// check for orphan allocations
-	orphanAllocationsOnNode := make([]*objects.Allocation, 0)
-	orphanAllocationsOnApp := make([]*objects.Allocation, 0)
-
-	for _, part := range schedulerContext.GetPartitionMapClone() {
-		if part.GetAllocatedResource().HasNegativeValue() {
-			partitionsWithNegResources = append(partitionsWithNegResources, part.Name)
-		}
-		if part.GetTotalPartitionResource().HasNegativeValue() {
-			partitionsWithNegResources = append(partitionsWithNegResources, part.Name)
-		}
-		sumNodeResources := resources.NewResource()
-		sumNodeAllocatedResources := resources.NewResource()
-		sumReservation := 0
-		for _, node := range part.GetNodes() {
-			sumNodeResources.AddTo(node.GetCapacity())
-			sumNodeAllocatedResources.AddTo(node.GetAllocatedResource())
-			sumReservation += len(node.GetReservationKeys())
-			calculatedTotalNodeRes := resources.Add(node.GetAllocatedResource(), node.GetOccupiedResource())
-			calculatedTotalNodeRes.AddTo(node.GetAvailableResource())
-			if !resources.Equals(node.GetCapacity(), calculatedTotalNodeRes) {
-				nodeTotalMismatch = append(nodeTotalMismatch, node.NodeID)
-			}
-			if node.GetAllocatedResource().HasNegativeValue() {
-				nodesWithNegResources = append(nodesWithNegResources, node.NodeID)
-			}
-			if node.GetAvailableResource().HasNegativeValue() {
-				nodesWithNegResources = append(nodesWithNegResources, node.NodeID)
-			}
-			if node.GetCapacity().HasNegativeValue() {
-				nodesWithNegResources = append(nodesWithNegResources, node.NodeID)
-			}
-			if node.GetOccupiedResource().HasNegativeValue() {
-				nodesWithNegResources = append(nodesWithNegResources, node.NodeID)
-			}
-			orphanAllocationsOnNode = append(orphanAllocationsOnNode, checkNodeAllocations(node, part)...)
-		}
-		// check if there are allocations assigned to an app but there are missing from the nodes
-		for _, app := range part.GetApplications() {
-			orphanAllocationsOnApp = append(orphanAllocationsOnApp, checkAppAllocations(app, part.nodes)...)
-		}
-		partitionReservationRatio = append(partitionReservationRatio, float32(sumReservation)/(float32(part.GetTotalNodeCount())))
-		if !resources.EqualsOrEmpty(sumNodeResources, part.GetTotalPartitionResource()) {
-			totalResourceMismatch = append(totalResourceMismatch, part.Name)
-		}
-	}
-	var info = make([]dao.HealthCheckInfo, 0)
-	info = append(info, CreateCheckInfo(len(partitionsWithNegResources) == 0, "Negative resources",
-		"Check for negative resources in the partitions",
-		fmt.Sprintf("Partitions with negative resources: %q", partitionsWithNegResources)))
-	info = append(info, CreateCheckInfo(len(nodesWithNegResources) == 0, "Negative resources",
-		"Check for negative resources in the nodes",
-		fmt.Sprintf("Nodes with negative resources: %q", nodesWithNegResources)))
-	info = append(info, CreateCheckInfo(len(totalResourceMismatch) == 0, "Consistency of data",
-		"Check if total partition resource == sum of the node resources from the partition",
-		fmt.Sprintf("Partitions with inconsistent data: %q", totalResourceMismatch)))
-	info = append(info, CreateCheckInfo(len(nodeTotalMismatch) == 0, "Consistency of data",
-		"Check if node total resource = allocated resource + occupied resource + available resource",
-		fmt.Sprintf("Nodes with inconsistent data: %q", nodeTotalMismatch)))
-	// mark it as succeeded for a while until we will know what is not considered a normal value anymore
-	info = append(info, CreateCheckInfo(true, "Reservation check",
-		"Check the reservation nr compared to the number of nodes",
-		fmt.Sprintf("Reservation/node nr ratio: %f", partitionReservationRatio)))
-	info = append(info, CreateCheckInfo(len(orphanAllocationsOnNode) == 0, "Orphan allocation on node check",
-		"Check if there are orphan allocations on the nodes",
-		fmt.Sprintf("Orphan allocations: %v", orphanAllocationsOnNode)))
-	info = append(info, CreateCheckInfo(len(orphanAllocationsOnApp) == 0, "Orphan allocation on app check",
-		"Check if there are orphan allocations on the applications",
-		fmt.Sprintf("OrphanAllocations: %v", orphanAllocationsOnApp)))
-	return info
+	return nil
 }
 
+// total partition resource = sum of node resources
+
+// node total resource = allocated resource + occupied resource + available resource
+
+// check reservation/node ration
+
+// check for orphan allocations
+
+// check if there are allocations assigned to an app but there are missing from the nodes
+
+// mark it as succeeded for a while until we will know what is not considered a normal value anymore
+
 func checkAppAllocations(app *objects.Application, nodes objects.NodeCollection) []*objects.Allocation {
-	orphanAllocationsOnApp := make([]*objects.Allocation, 0)
-	for _, alloc := range app.GetAllAllocations() {
-		if node := nodes.GetNode(alloc.GetNodeID()); node != nil {
-			if node.GetAllocation(alloc.GetAllocationKey()) == nil {
-				orphanAllocationsOnApp = append(orphanAllocationsOnApp, alloc)
-			}
-		} else {
-			orphanAllocationsOnApp = append(orphanAllocationsOnApp, alloc)
-		}
-	}
-	return orphanAllocationsOnApp
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func checkNodeAllocations(node *objects.Node, partitionContext *PartitionContext) []*objects.Allocation {
-	orphanAllocationsOnNode := make([]*objects.Allocation, 0)
-	for _, alloc := range node.GetYunikornAllocations() {
-		if app := partitionContext.getApplication(alloc.GetApplicationID()); app != nil {
-			if !app.IsAllocationAssignedToApp(alloc) {
-				orphanAllocationsOnNode = append(orphanAllocationsOnNode, alloc)
-			}
-		} else {
-			orphanAllocationsOnNode = append(orphanAllocationsOnNode, alloc)
-		}
-	}
-	return orphanAllocationsOnNode
+	_ = "STUB: not implemented"
+	return nil
 }

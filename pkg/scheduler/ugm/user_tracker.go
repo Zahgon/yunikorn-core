@@ -19,10 +19,6 @@
 package ugm
 
 import (
-	"strings"
-
-	"github.com/apache/yunikorn-core/pkg/common"
-	"github.com/apache/yunikorn-core/pkg/common/configs"
 	"github.com/apache/yunikorn-core/pkg/common/resources"
 	"github.com/apache/yunikorn-core/pkg/locking"
 	"github.com/apache/yunikorn-core/pkg/webservice/dao"
@@ -43,167 +39,106 @@ type UserTracker struct {
 }
 
 func newUserTracker(userName string, ugmEvents *ugmEvents) *UserTracker {
-	queueTracker := newRootQueueTracker(user)
-	userTracker := &UserTracker{
-		userName:         userName,
-		appGroupTrackers: make(map[string]*GroupTracker),
-		queueTracker:     queueTracker,
-		events:           ugmEvents,
-	}
-	return userTracker
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (ut *UserTracker) increaseTrackedResource(queuePath string, applicationID string, usage *resources.Resource) {
-	ut.Lock()
-	defer ut.Unlock()
-	ut.events.sendIncResourceUsageForUser(ut.userName, queuePath, usage)
-	hierarchy := strings.Split(queuePath, configs.DOT)
-	ut.queueTracker.increaseTrackedResource(hierarchy, applicationID, user, usage)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (ut *UserTracker) decreaseTrackedResource(queuePath string, applicationID string, usage *resources.Resource, removeApp bool) bool {
-	ut.Lock()
-	defer ut.Unlock()
-	ut.events.sendDecResourceUsageForUser(ut.userName, queuePath, usage)
-	if removeApp {
-		tracker := ut.appGroupTrackers[applicationID]
-		if tracker != nil {
-			appGroup := tracker.groupName
-			ut.events.sendAppGroupUnlinked(appGroup, applicationID)
-		}
-		delete(ut.appGroupTrackers, applicationID)
-	}
-	return ut.queueTracker.decreaseTrackedResource(strings.Split(queuePath, configs.DOT), applicationID, usage, removeApp)
+	_ = "STUB: not implemented"
+	return false
 }
 
 func (ut *UserTracker) hasGroupForApp(applicationID string) bool {
-	ut.RLock()
-	defer ut.RUnlock()
-	_, ok := ut.appGroupTrackers[applicationID]
-	return ok
+	_ = "STUB: not implemented"
+	return false
 }
 
 func (ut *UserTracker) setGroupForApp(applicationID string, groupTrack *GroupTracker) {
-	ut.Lock()
-	defer ut.Unlock()
-	if groupTrack != nil {
-		ut.events.sendAppGroupLinked(groupTrack.groupName, applicationID)
-	}
-	ut.appGroupTrackers[applicationID] = groupTrack
+	_ = "STUB: not implemented"
+	return
 }
 
 func (ut *UserTracker) getGroupForApp(applicationID string) string {
-	ut.RLock()
-	defer ut.RUnlock()
-	if ut.appGroupTrackers[applicationID] != nil {
-		return ut.appGroupTrackers[applicationID].groupName
-	}
-	return common.Empty
+	_ = "STUB: not implemented"
+	return ""
 }
 
 func (ut *UserTracker) getTrackedApplications() map[string]*GroupTracker {
-	ut.RLock()
-	defer ut.RUnlock()
-	return ut.appGroupTrackers
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (ut *UserTracker) setLimits(queuePath string, resource *resources.Resource, maxApps uint64, useWildCard bool, doWildCardCheck bool) {
-	ut.Lock()
-	defer ut.Unlock()
-	ut.events.sendLimitSetForUser(ut.userName, queuePath)
-	ut.queueTracker.setLimit(strings.Split(queuePath, configs.DOT), resource, maxApps, useWildCard, user, doWildCardCheck)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (ut *UserTracker) clearLimits(queuePath string, doWildCardCheck bool) {
-	ut.Lock()
-	defer ut.Unlock()
-	ut.events.sendLimitRemoveForUser(ut.userName, queuePath)
-	ut.queueTracker.setLimit(strings.Split(queuePath, configs.DOT), nil, 0, false, user, doWildCardCheck)
+	_ = "STUB: not implemented"
+	return
 }
 
 // headroom calculate the resource headroom for the user in the hierarchy defined
 // Note: headroom of queue tracker is not read-only.
 // It traverses the queue hierarchy and creates a childQueueTracker if it does not exist.
 func (ut *UserTracker) headroom(hierarchy []string) *resources.Resource {
-	ut.Lock()
-	defer ut.Unlock()
-	return ut.queueTracker.headroom(hierarchy, user)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // GetResourceUsageDAOInfo returns the DAO object used in the REST API for this user tracker
 func (ut *UserTracker) GetResourceUsageDAOInfo() *dao.UserResourceUsageDAOInfo {
-	ut.RLock()
-	defer ut.RUnlock()
-	groups := make(map[string]string, len(ut.appGroupTrackers))
-	for app, gt := range ut.appGroupTrackers {
-		if gt != nil {
-			groups[app] = gt.groupName
-		}
-	}
-
-	return &dao.UserResourceUsageDAOInfo{
-		Groups:   groups,
-		UserName: ut.userName,
-		Queues:   ut.queueTracker.getResourceUsageDAOInfo(),
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (ut *UserTracker) isQueuePathTrackedCompletely(hierarchy []string) bool {
-	ut.RLock()
-	defer ut.RUnlock()
-	return ut.queueTracker.isQueuePathTrackedCompletely(hierarchy)
+	_ = "STUB: not implemented"
+	return false
 }
 
 func (ut *UserTracker) isUnlinkRequired(hierarchy []string) bool {
-	ut.RLock()
-	defer ut.RUnlock()
-	return ut.queueTracker.isUnlinkRequired(hierarchy)
+	_ = "STUB: not implemented"
+	return false
 }
 
-func (ut *UserTracker) unlinkQT(hierarchy []string) bool {
-	ut.Lock()
-	defer ut.Unlock()
-	return ut.queueTracker.unlink(hierarchy)
-}
+func (ut *UserTracker) unlinkQT(hierarchy []string) bool { _ = "STUB: not implemented"; return false }
 
-func (ut *UserTracker) canBeRemoved() bool {
-	ut.RLock()
-	defer ut.RUnlock()
-	return ut.queueTracker.canBeRemoved()
-}
+func (ut *UserTracker) canBeRemoved() bool { _ = "STUB: not implemented"; return false }
 
 // canRunApp checks if the user is allowed to run the application in the queue defined in hierarchy.
 // Note: canRunApp of queue tracker is not read-only.
 // It traverses the queue hierarchy and creates a childQueueTracker if it does not exist.
 func (ut *UserTracker) canRunApp(hierarchy []string, applicationID string) bool {
-	ut.Lock()
-	defer ut.Unlock()
-	return ut.queueTracker.canRunApp(hierarchy, applicationID, user)
+	_ = "STUB: not implemented"
+	return false
 }
 
 // GetMaxResources returns a map of the maxResources for all queues registered under this user tracker.
 // The key into the map is the queue path.
 // This should only be used in test
 func (ut *UserTracker) GetMaxResources() map[string]*resources.Resource {
-	ut.RLock()
-	defer ut.RUnlock()
-	return ut.queueTracker.getMaxResources()
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // GetMaxApplications returns a map of the maxRunningApps for all queues registered under this user tracker.
 // The key into the map is the queue path.
 // This should only be used in test
 func (ut *UserTracker) GetMaxApplications() map[string]uint64 {
-	ut.RLock()
-	defer ut.RUnlock()
-	return ut.queueTracker.getMaxApplications()
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // getUsedResources returns a map of the usedResources for all queues registered under this user tracker.
 // The key into the map is the queue path.
 // This should only be used in test
 func (ut *UserTracker) getUsedResources() map[string]*resources.Resource {
-	ut.RLock()
-	defer ut.RUnlock()
-	return ut.queueTracker.getUsedResources()
+	_ = "STUB: not implemented"
+	return nil
 }

@@ -19,11 +19,6 @@
 package objects
 
 import (
-	"math"
-
-	"go.uber.org/zap"
-
-	"github.com/apache/yunikorn-core/pkg/log"
 	"github.com/apache/yunikorn-core/pkg/scheduler/policies"
 )
 
@@ -42,98 +37,51 @@ type fairnessNodeSortingPolicy struct {
 }
 
 func (binPackingNodeSortingPolicy) PolicyType() policies.SortingPolicy {
-	return policies.BinPackingPolicy
+	_ = "STUB: not implemented"
+	return *new(policies.SortingPolicy)
 }
 
 func (fairnessNodeSortingPolicy) PolicyType() policies.SortingPolicy {
-	return policies.FairnessPolicy
+	_ = "STUB: not implemented"
+	return *new(policies.SortingPolicy)
 }
 
 func absResourceUsage(node *Node, weights *map[string]float64) float64 {
-	totalWeight := float64(0)
-	usage := float64(0)
-
-	shares := node.GetResourceUsageShares()
-	for k, v := range shares {
-		weight, found := (*weights)[k]
-		if !found || weight == float64(0) {
-			continue
-		}
-		if math.IsNaN(v) {
-			continue
-		}
-		usage += v * weight
-		totalWeight += weight
-	}
-
-	var result float64
-
-	if totalWeight == float64(0) {
-		result = float64(0)
-	} else {
-		result = usage / totalWeight
-	}
-	return result
+	_ = "STUB: not implemented"
+	return 0
 }
 
 func (p binPackingNodeSortingPolicy) ScoreNode(node *Node) float64 {
+	_ = "STUB: not implemented"
 	// choose most loaded node first (score == percentage free)
-	return float64(1) - absResourceUsage(node, &p.resourceWeights)
+	return 0
 }
 
 func (p fairnessNodeSortingPolicy) ScoreNode(node *Node) float64 {
+	_ = "STUB: not implemented"
 	// choose least loaded node first (score == percentage used)
-	return absResourceUsage(node, &p.resourceWeights)
+	return 0
 }
 
 func cloneWeights(source map[string]float64) map[string]float64 {
-	weights := make(map[string]float64, len(source))
-	for k, v := range source {
-		weights[k] = v
-	}
-	return weights
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (p binPackingNodeSortingPolicy) ResourceWeights() map[string]float64 {
-	return cloneWeights(p.resourceWeights)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (p fairnessNodeSortingPolicy) ResourceWeights() map[string]float64 {
-	return cloneWeights(p.resourceWeights)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // Return a default set of resource weights if not otherwise specified.
-func defaultResourceWeights() map[string]float64 {
-	weights := make(map[string]float64)
-	weights["vcore"] = 1.0
-	weights["memory"] = 1.0
-	return weights
-}
+func defaultResourceWeights() map[string]float64 { _ = "STUB: not implemented"; return nil }
 
 func NewNodeSortingPolicy(policyType string, resourceWeights map[string]float64) NodeSortingPolicy {
-	pType, err := policies.SortingPolicyFromString(policyType)
-	if err != nil {
-		log.Log(log.SchedNode).Debug("node sorting policy defaulted to 'undefined'",
-			zap.Error(err))
-	}
-	weights := resourceWeights
-	if len(weights) == 0 {
-		weights = defaultResourceWeights()
-	}
-
-	var sp NodeSortingPolicy
-	switch pType {
-	case policies.BinPackingPolicy:
-		sp = binPackingNodeSortingPolicy{
-			resourceWeights: weights,
-		}
-	case policies.FairnessPolicy:
-		sp = fairnessNodeSortingPolicy{
-			resourceWeights: weights,
-		}
-	}
-
-	log.Log(log.SchedNode).Debug("new node sorting policy added",
-		zap.Stringer("type", pType), zap.Any("resourceWeights", weights))
-	return sp
+	_ = "STUB: not implemented"
+	return *new(NodeSortingPolicy)
 }
